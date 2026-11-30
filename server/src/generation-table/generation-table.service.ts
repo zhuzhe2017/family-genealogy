@@ -314,8 +314,8 @@ export class GenerationTableService {
    * 支持 surname 精确匹配 + keyword 模糊匹配
    */
   async publicList(params: { page?: number; pageSize?: number; keyword?: string; surname?: string }) {
-    const page = params.page || 1;
-    const pageSize = Math.min(params.pageSize || 20, 50);
+    const page = Number(params.page) || 1;
+    const pageSize = Math.min(Number(params.pageSize) || 20, 50);
     const offset = (page - 1) * pageSize;
     const where: string[] = ['`status` = 1'];
     const values: any[] = [];

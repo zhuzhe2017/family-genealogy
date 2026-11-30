@@ -33,8 +33,8 @@ export class CulturalDictService {
 
   /** 分页列表（支持 category/keyword/surname 筛选） */
   async getList(params: DictListParams = {}): Promise<{ list: DictRow[]; total: number }> {
-    const page = params.page || 1;
-    const pageSize = params.pageSize || 20;
+    const page = Number(params.page) || 1;
+    const pageSize = Number(params.pageSize) || 20;
     const offset = (page - 1) * pageSize;
 
     const where: string[] = ['`status` = 1'];
