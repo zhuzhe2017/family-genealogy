@@ -32,10 +32,20 @@ Page({
 
   loadStats: function () {
     this.setData({ loading: true });
-    api.culturalDict.getStats().then(res => {
+    const dictPromise = api.culturalDict.getStats().then(res => {
       const list = res.data || [];
       const stats = {};
       list.forEach(s => { stats[s.category] = s.count; });
+      return stats;
+    }).catch(() => ({}));
+
+    // 字辈查字：优先用 generation_table 条数（真正的字辈表数量）
+    const zibeiPromise = api.generationTable.getCount().then(res => {
+      return (res.data && res.data.count) || res.count || 0;
+    }).catch(() => 0);
+
+    Promise.all([dictPromise, zibeiPromise]).then(([stats, zibeiCount]) => {
+      if (zibeiCount > 0) stats.zibei = zibeiCount;
       this.setData({ stats, loading: false });
     }).catch(() => {
       this.setData({ loading: false });

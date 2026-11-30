@@ -182,3 +182,135 @@ page { background: var(--paper); }
   color: var(--ink-soft);
   letter-spacing: 2rpx;
 }
+
+/* ============ 字辈查字卡片（generation_table） ============ */
+.zibei-card {
+  background: var(--paper-2);
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  border: 1rpx solid var(--line);
+  position: relative;
+}
+.zibei-card::before {
+  content: '';
+  position: absolute;
+  top: 8rpx; left: 8rpx;
+  width: 24rpx; height: 24rpx;
+  border-top: 2rpx solid var(--seal);
+  border-left: 2rpx solid var(--seal);
+  opacity: 0.5;
+}
+.zibei-card::after {
+  content: '';
+  position: absolute;
+  bottom: 8rpx; right: 8rpx;
+  width: 24rpx; height: 24rpx;
+  border-bottom: 2rpx solid var(--seal);
+  border-right: 2rpx solid var(--seal);
+  opacity: 0.5;
+}
+
+.zibei-head {
+  padding: 24rpx 28rpx 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.zibei-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+.zibei-surname {
+  font-family: var(--font-kai);
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--seal);
+  letter-spacing: 2rpx;
+}
+.zibei-founder {
+  font-family: var(--font-song);
+  font-size: 26rpx;
+  color: var(--ink-soft);
+}
+
+/* 字辈序列：横向流式展示 */
+.zibei-seq {
+  padding: 8rpx 28rpx 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.zibei-gen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--paper);
+  border: 1rpx solid var(--line);
+  border-radius: 8rpx;
+  padding: 6rpx 14rpx;
+  min-width: 60rpx;
+  transition: transform 0.15s;
+}
+.zibei-gen:active {
+  transform: scale(1.1);
+  background: rgba(139, 26, 26, 0.08);
+}
+.zibei-gen-num {
+  font-size: 18rpx;
+  color: var(--ink-soft);
+  font-family: var(--font-song);
+  line-height: 1;
+}
+.zibei-gen-char {
+  font-family: var(--font-kai);
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-top: 4rpx;
+}
+
+/* 展开详情 */
+.zibei-detail {
+  padding: 16rpx 28rpx 24rpx;
+  border-top: 1rpx dashed var(--line);
+}
+.zibei-regions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+}
+.regions-label {
+  font-family: var(--font-song);
+  font-size: 24rpx;
+  color: var(--ink-soft);
+}
+.region-chip {
+  font-family: var(--font-song);
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  background: var(--paper-3);
+  color: var(--ink);
+  border-radius: 20rpx;
+  border: 1rpx solid var(--line);
+}
+.zibei-actions {
+  display: flex;
+  gap: 16rpx;
+}
+.zibei-actions .action-btn {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-kai);
+  font-size: 26rpx;
+  padding: 14rpx 0;
+  background: var(--paper-3);
+  border-radius: 10rpx;
+  color: var(--ink);
+  letter-spacing: 2rpx;
+}
+.zibei-actions .action-btn:active { background: var(--line-strong); }

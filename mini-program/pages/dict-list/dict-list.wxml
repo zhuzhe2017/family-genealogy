@@ -7,7 +7,7 @@
       <text class="search-ic">🔍</text>
       <input
         class="search-input"
-        placeholder="搜索关键词（如：文、陇西堂、谱序）"
+        placeholder="{{isZibei ? '输入姓氏（如：李、王）或字辈字' : '搜索关键词（如：文、陇西堂、谱序）'}}"
         value="{{keyword}}"
         bindinput="onSearchInput"
         bindconfirm="onSearchConfirm"
@@ -19,30 +19,91 @@
 
   <!-- 空态 -->
   <view wx:if="{{empty}}" class="empty">
-    <text class="empty-emoji">📭</text>
-    <text class="empty-text">暂无匹配词条</text>
-    <text class="empty-hint">换个关键词试试，或在工具箱首页浏览全部内容</text>
+    <text class="empty-emoji">{{isZibei ? '🏮' : '📭'}}</text>
+    <text class="empty-text">{{isZibei ? '暂无该姓氏字辈' : '暂无匹配词条'}}</text>
+    <text class="empty-hint">{{isZibei ? '试试常见姓氏：王、李、张、刘、陈' : '换个关键词试试，或在工具箱首页浏览全部内容'}}</text>
   </view>
 
   <!-- 列表 -->
   <view wx:else class="dict-list">
 
-    <block wx:for="{{list}}" wx:key="id" wx:for-item="item" wx:for-index="idx">
-      <view class="dict-item" data-idx="{{idx}}" bindtap="onToggleItem">
+    <!-- ============ 字辈查字（generation_table 数据） ============ -->
+    <block wx:if="{{isZibei}}">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="zibei-card"
+        data-idx="{{idx}}"
+        bindtap="onToggleZibeiItem"
+      >
+        <!-- 头部：姓氏 + 始祖 -->
+        <view class="zibei-head">
+          <view class="zibei-title">
+            <text class="zibei-surname">{{item.surname}}</text>
+            <text class="zibei-founder">· {{item.founder}}</text>
+          </view>
+          <view class="item-arrow {{item.expanded ? 'open' : ''}}">›</view>
+        </view>
+
+        <!-- 字辈序列（始终可见） -->
+        <view class="zibei-seq">
+          <text
+            wx:for="{{item.generation_sequence}}"
+            wx:for-item="ch"
+            wx:for-index="gi"
+            wx:key="gi"
+            class="zibei-gen"
+            data-char="{{ch}}"
+            catchtap="onOpenCharCultural"
+          >
+            <text class="zibei-gen-num">{{gi + 1}}</text>
+            <text class="zibei-gen-char">{{ch}}</text>
+          </text>
+        </view>
+
+        <!-- 展开详情 -->
+        <view wx:if="{{item.expanded}}" class="zibei-detail">
+          <view wx:if="{{item.common_regions && item.common_regions.length > 0}}" class="zibei-regions">
+            <text class="regions-label">分布地区：</text>
+            <text
+              wx:for="{{item.common_regions}}"
+              wx:for-item="r"
+              wx:key="*this"
+              class="region-chip"
+            >{{r}}</text>
+          </view>
+          <view class="zibei-actions">
+            <view
+              class="action-btn"
+              data-seq="{{item.generation_sequence}}"
+              catchtap="onCopyZibeiSeq"
+            >📋 复制字辈</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ============ 通用字典条目（cultural_dictionary 数据） ============ -->
+    <block wx:else>
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        wx:for-item="item"
+        wx:for-index="idx"
+        class="dict-item"
+        data-idx="{{idx}}"
+        bindtap="onToggleItem"
+      >
         <view class="item-head">
-          <!-- 字辈：大字展示 -->
-          <view wx:if="{{category === 'zibei'}}" class="zibei-char">{{item.dict_key}}</view>
           <!-- 堂号：大号 + 姓氏角标 -->
-          <view wx:elif="{{category === 'tanghao'}}" class="tanghao-head">
+          <view wx:if="{{category === 'tanghao'}}" class="tanghao-head">
             <view class="tanghao-name">{{item.dict_key}}</view>
             <view wx:if="{{item.surname}}" class="tanghao-surname">· {{item.surname}}氏</view>
           </view>
-          <!-- 术语：左侧小标签 -->
+          <!-- 术语/溯源 -->
           <view wx:else class="term-head">
             <text class="term-name">{{item.dict_key}}</text>
           </view>
-          <!-- 通用 key（兜底） -->
-          <view wx:if="{{!category}}" class="any-key">{{item.dict_key}}</view>
 
           <view class="item-arrow {{item.expanded ? 'open' : ''}}">›</view>
         </view>

@@ -306,6 +306,73 @@ export class GenerationTableService {
 
     return { imported, skipped, errors, total: items.length };
   }
+
+  // ============ 公开端点（无需登录） ============
+
+  /**
+   * 公开列表：仅返回 status=1 的启用记录
+   * 支持 surname 精确匹配 + keyword 模糊匹配
+   */
+  async publicList(params: { page?: number; pageSize?: number; keyword?: string; surname?: string }) {
+    const page = params.page || 1;
+    const pageSize = Math.min(params.pageSize || 20, 50);
+    const offset = (page - 1) * pageSize;
+    const where: string[] = ['`status` = 1'];
+    const values: any[] = [];
+
+    if (params.surname) {
+      where.push('`surname` = ?');
+      values.push(params.surname);
+    }
+    if (params.keyword) {
+      where.push('(`surname` LIKE ? OR `founder` LIKE ? OR JSON_CONTAINS(`generation_sequence`, JSON_QUOTE(?)))');
+      const like = `%${params.keyword}%`;
+      values.push(like, like, params.keyword);
+    }
+
+    const whereClause = 'WHERE ' + where.join(' AND ');
+
+    const [count] = await this.dataSource.query<{ total: number }[]>(
+      `SELECT COUNT(*) AS total FROM \`generation_table\` ${whereClause}`,
+      values
+    );
+
+    const rows = await this.dataSource.query<GenerationTableRow[]>(
+      `SELECT \`id\`, \`surname\`, \`founder\`, \`generation_sequence\`, \`common_regions\`
+       FROM \`generation_table\` ${whereClause}
+       ORDER BY \`surname\` ASC, \`founder\` ASC
+       LIMIT ? OFFSET ?`,
+      [...values, pageSize, offset]
+    );
+
+    return {
+      list: rows.map(r => this.parseRow(r)),
+      total: count?.total ?? 0,
+      page,
+      pageSize
+    };
+  }
+
+  /** 按姓氏查全部启用字辈（不分页，小程序"按姓氏查字辈"直达用） */
+  async publicBySurname(surname: string) {
+    if (!surname) return [];
+    const rows = await this.dataSource.query<GenerationTableRow[]>(
+      `SELECT \`id\`, \`surname\`, \`founder\`, \`generation_sequence\`, \`common_regions\`
+       FROM \`generation_table\`
+       WHERE \`status\` = 1 AND \`surname\` = ?
+       ORDER BY \`founder\` ASC`,
+      [surname]
+    );
+    return rows.map(r => this.parseRow(r));
+  }
+
+  /** 公开统计：启用中的字辈表总数（工具箱首页展示） */
+  async publicStats() {
+    const [row] = await this.dataSource.query<{ count: number }[]>(
+      'SELECT COUNT(*) AS count FROM `generation_table` WHERE `status` = 1'
+    );
+    return { count: row?.count ?? 0 };
+  }
 }
 
 export type { GenerationTableData } from './types/generation-table.types';

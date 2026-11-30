@@ -703,6 +703,25 @@ const culturalDict = {
 };
 
 /**
+ * 字辈表公开查询接口（按姓氏+始祖管理完整字辈序列）
+ * 全部公开端点，无需登录
+ */
+const generationTable = {
+  /** 公开列表：支持 surname 精确匹配 + keyword 模糊匹配（含字辈序列内搜索） */
+  getList: function (params) {
+    return request({ url: '/generation-table/public-list', data: params || {} });
+  },
+  /** 按姓氏查全部启用字辈（不分页） */
+  getBySurname: function (surname) {
+    return request({ url: '/generation-table/public-by-surname', data: { surname: surname } });
+  },
+  /** 启用中的字辈表总数 */
+  getCount: function () {
+    return request({ url: '/generation-table/public-stats' });
+  }
+};
+
+/**
  * OCR 手写族谱录入接口（识典古籍对标 · 阶段 5）
  * 需 JWT + OcrImport 会员权益（额度型）
  * 四步流程：recognize → structure → preview → confirm
@@ -785,4 +804,4 @@ const timelineMap = {
   }
 };
 
-module.exports = { auth, family, familyMember, content, category, subscription, member, backup, worship, invitation, banner, plugin, gathering, fund, kinship, culturalDoc, aiAssistant, tts, culturalDict, ocr, timelineMap };
+module.exports = { auth, family, familyMember, content, category, subscription, member, backup, worship, invitation, banner, plugin, gathering, fund, kinship, culturalDoc, aiAssistant, tts, culturalDict, generationTable, ocr, timelineMap };
