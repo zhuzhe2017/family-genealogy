@@ -165,10 +165,10 @@ export class TtsService {
   // 内部：单段合成（edge-tts npm 包 WebSocket 实现）
   // =================================================================
 
-  private async synthesizeSegment(text: string, voice: string): Promise<{ buffer: Buffer; duration: number }> {
+  private async synthesizeSegment(text: string, voice: string): Promise<{ buffer: Buffer; duration: number; ext: string; mime: string }> {
     // Mock（开发环境用）：返回 1 秒静音 mp3
     if (this.provider === 'mock') {
-      return { buffer: this.mockMp3Buffer(), duration: 1 };
+      return { buffer: this.mockMp3Buffer(), duration: 1, ext: 'mp3', mime: 'audio/mpeg' };
     }
 
     if (this.provider === 'edge-tts') {
@@ -176,14 +176,15 @@ export class TtsService {
     }
 
     // 默认兜底 mock
-    return { buffer: this.mockMp3Buffer(), duration: Math.max(1, Math.round(text.length / 5)) };
+    return { buffer: this.mockMp3Buffer(), duration: Math.max(1, Math.round(text.length / 5)), ext: 'mp3', mime: 'audio/mpeg' };
   }
 
-  /** msedge-tts（WebSocket 连 Microsoft Edge Read Aloud，免费稳定） */
-  private async synthesizeEdgeTts(text: string, voice: string): Promise<{ buffer: Buffer; duration: number }> {
+  /** msedge-tts（WebSocket 连 Microsoft Edge Read Aloud，免费稳定，输出 mp3 兼容微信小程序） */
+  private async synthesizeEdgeTts(text: string, voice: string): Promise<{ buffer: Buffer; duration: number; ext: string; mime: string }> {
     try {
       const tts = new MsEdgeTTS();
-      await tts.setMetadata(voice, OUTPUT_FORMAT.WEBM_24KHZ_16BIT_MONO_OPUS);
+      // 用 mp3 格式：微信小程序 BackgroundAudioManager 真机只支持 mp3/aac/m4a/wav
+      await tts.setMetadata(voice, OUTPUT_FORMAT.MP3_24KHZ_48KBPS_MONO_MP3);
       const { audioStream } = tts.toStream(text);
 
       const chunks: Buffer[] = [];
@@ -197,12 +198,12 @@ export class TtsService {
       if (!audio || audio.length < 100) {
         throw new Error('msedge-tts 返回空数据');
       }
-      // 粗略估算时长（24kHz/opus ≈ 4KB/s）
-      const duration = Math.max(1, Math.round(audio.length / 4096));
-      return { buffer: audio, duration };
+      // 粗略估算时长（24kHz/48kbps mp3 ≈ 6KB/s）
+      const duration = Math.max(1, Math.round(audio.length / 6144));
+      return { buffer: audio, duration, ext: 'mp3', mime: 'audio/mpeg' };
     } catch (err) {
       this.logger.warn('[tts] msedge-tts synthesize failed, fallback mock:', err?.message || err);
-      return { buffer: this.mockMp3Buffer(), duration: 1 };
+      return { buffer: this.mockMp3Buffer(), duration: 1, ext: 'mp3', mime: 'audio/mpeg' };
     }
   }
 
