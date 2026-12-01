@@ -86,6 +86,11 @@ export class TtsService {
   // 启动：三级配置合并
   // =================================================================
 
+  /** 管理后台热重载配置（public，重新从 env + sys_config 读取） */
+  async reloadConfig(): Promise<void> {
+    await this.loadAllConfig();
+  }
+
   private async loadAllConfig(): Promise<void> {
     try {
       // 1. 从 env 读 provider（服务器部署级，最高优先）

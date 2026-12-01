@@ -22,3 +22,4 @@ export * from './gathering';
 export * from './member';
 export * from './genealogy-book';
 export * from './cultural-document';
+export * from './tts-config';
