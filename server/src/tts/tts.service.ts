@@ -5,23 +5,20 @@
  *  1. 分段合成：按句号/问号/感叹号/换行切割，单段 ≤ 500 字
  *  2. 并行请求 + 按索引归位拼接（经验证：降低端到端耗时 50%+）
  *  3. 缓存优先：text_hash + voice → 直接返回 URL，二次命中零成本
- *  4. 多 Provider：edge-tts（免费，WebSocket 版）/ 腾讯云 TTS（规模化）
+ *  4. 多 Provider：msedge-tts（免费，WebSocket 版）/ 腾讯云 TTS（规模化）
  *
- * Provider：edge-tts（npm 包 edge-tts，通过 WebSocket 连 Edge Read Aloud，免费稳定）
+ * Provider：msedge-tts（npm 包 msedge-tts，通过 WebSocket 连 Edge Read Aloud，免费稳定）
  */
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import * as crypto from 'crypto';
 import { CloudStorageUploadService } from '../cloud-storage-config/cloud-storage-upload.service';
 import { ConfigCryptoService } from '../common/crypto/config-crypto.service';
-
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-// @ts-ignore - edge-tts npm 包无类型声明，在服务器上安装即可
-const { tts: edgeTts, getVoices: edgeGetVoices } = require('edge-tts');
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 /** 默认音色：YunxiNeural 沉稳男声（适合族谱/古籍） */
 const DEFAULT_VOICE = 'zh-CN-YunxiNeural';
-/** 单段最大字数（edge-tts WebSocket 版单次上限很高，留安全余量） */
+/** 单段最大字数 */
 const MAX_SEGMENT_LEN = 500;
 
 /** Provider 默认配置 */
@@ -182,20 +179,29 @@ export class TtsService {
     return { buffer: this.mockMp3Buffer(), duration: Math.max(1, Math.round(text.length / 5)) };
   }
 
-  /** edge-tts npm 包（通过 WebSocket 连 Microsoft Edge Read Aloud，免费稳定） */
+  /** msedge-tts（WebSocket 连 Microsoft Edge Read Aloud，免费稳定） */
   private async synthesizeEdgeTts(text: string, voice: string): Promise<{ buffer: Buffer; duration: number }> {
     try {
-      // edge-tts npm 包：edgeTts(text, { voice }) → 返回 mp3 Buffer
-      const audio = await edgeTts(text, { voice });
+      const tts = new MsEdgeTTS();
+      await tts.setMetadata(voice, OUTPUT_FORMAT.WEBM_24KHZ_16BIT_MONO_OPUS);
+      const { audioStream } = tts.toStream(text);
+
+      const chunks: Buffer[] = [];
+      await new Promise<void>((resolve, reject) => {
+        audioStream.on('data', (d: Buffer) => chunks.push(d));
+        audioStream.on('close', () => resolve());
+        audioStream.on('error', (err: Error) => reject(err));
+      });
+
+      const audio = Buffer.concat(chunks);
       if (!audio || audio.length < 100) {
-        throw new Error('edge-tts 返回空数据');
+        throw new Error('msedge-tts 返回空数据');
       }
-      // 粗略估算时长（mp3 ≈ 6KB/s）
-      const duration = Math.max(1, Math.round(audio.length / 6144));
+      // 粗略估算时长（24kHz/opus ≈ 4KB/s）
+      const duration = Math.max(1, Math.round(audio.length / 4096));
       return { buffer: audio, duration };
     } catch (err) {
-      this.logger.warn('[tts] edge-tts synthesize failed, fallback mock:', err?.message || err);
-      // 失败 → fallback mock（至少能让播放器正常播，不会报错阻断）
+      this.logger.warn('[tts] msedge-tts synthesize failed, fallback mock:', err?.message || err);
       return { buffer: this.mockMp3Buffer(), duration: 1 };
     }
   }
