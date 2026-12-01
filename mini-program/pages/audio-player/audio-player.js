@@ -114,10 +114,10 @@ Page({
   loadDocs: function () {
     this.setData({ loadingDocs: true });
     const publicPromise = api.culturalDoc.getPublicList({ page: 1, pageSize: 20 })
-      .then(r => r.data?.list || [])
+      .then(r => r?.list || [])
       .catch(() => []);
     const familyPromise = api.culturalDoc.getFamilyList(this.data.familyId, { page: 1, pageSize: 20 })
-      .then(r => r.data?.list || [])
+      .then(r => r?.list || [])
       .catch(() => []);
 
     Promise.all([publicPromise, familyPromise]).then(([pub, fam]) => {
@@ -134,9 +134,8 @@ Page({
     return list.map(d => ({
       id: d.id || d.doc_id || '',
       title: d.title || '未命名',
-      subtitle: d.dynasty || d.author || d.type_label || '',
-      chapterCount: d.chapter_count || d.chapterCount || 0,
-      category: d.category || ''
+      subtitle: d.subtitle || (d.dynasty ? d.dynasty + (d.author ? ' · ' + d.author : '') : (d.author || '')),
+      chapterCount: d.chapter_count || d.chapterCount || 0
     }));
   },
 
@@ -156,7 +155,7 @@ Page({
     });
 
     api.culturalDoc.getPublicChapters(id).then(res => {
-      const chapters = this._normalizeChapters(res.data || res || []);
+      const chapters = this._normalizeChapters(res || []);
       this.setData({ selectedChapters: chapters, loadingChapters: false });
     }).catch(() => {
       this.setData({ loadingChapters: false });
