@@ -5,12 +5,43 @@ import { JwtAuthGuard } from '../auth/guard/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
 import { Permissions } from '../common/decorators/permissions.decorator';
+import { Public } from '../common/decorators/public.decorator';
 import { type BatchImportBody } from './types/generation-table.types';
 
 @UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Controller('generation-table')
 export class GenerationTableController {
   constructor(private readonly service: GenerationTableService) {}
+
+  // ============ 公开端点（无需登录，方法级 @Public() 跳过类级别守卫） ============
+
+  @Public()
+  @Get('public-list')
+  async publicList(
+    @Query('page') page = 1,
+    @Query('pageSize') pageSize = 20,
+    @Query('keyword') keyword?: string,
+    @Query('surname') surname?: string
+  ) {
+    return this.service.publicList({
+      page: Number(page),
+      pageSize: Number(pageSize),
+      keyword,
+      surname
+    });
+  }
+
+  @Public()
+  @Get('public-by-surname')
+  async bySurname(@Query('surname') surname: string) {
+    return this.service.publicBySurname(surname);
+  }
+
+  @Public()
+  @Get('public-stats')
+  async publicStats() {
+    return this.service.publicStats();
+  }
 
   @Permissions('system:generation-table:list')
   @Get('list')
