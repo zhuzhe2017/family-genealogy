@@ -4,6 +4,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { DataSource } from 'typeorm';
 import { type AuthenticatedRequest, type QueryValues } from '../../common/types/common';
 import { SKIP_FAMILY_CHECK_KEY } from './skip-family-check.decorator';
+import { IS_PUBLIC_KEY } from '../../auth/guard/jwt-auth.guard';
 
 /**
  * 租户后台 JWT 认证守卫
@@ -24,6 +25,13 @@ export class TenantAuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    // @Public() 跳过：公开接口不需要租户认证
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass()
+    ]);
+    if (isPublic) return true;
+
     const req = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const userId = req.user?.id;
 

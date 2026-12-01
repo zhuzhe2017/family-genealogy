@@ -9,11 +9,13 @@ import {
   type WritableMetadata
 } from '../decorators/entitlement.decorator';
 import { EntitlementException, ENTITLEMENT_ERRORS } from '../membership.exception';
+import { IS_PUBLIC_KEY } from '../../auth/guard/jwt-auth.guard';
 
 /**
  * 权益校验守卫（认证 → 授权 → 权益 三层中的第三层）：
  * - @Entitlement(capability)：校验能力点
  * - @Writable()：仅校验订阅状态（过期只读）
+ * - @Public()：跳过所有权益校验，直接放行
  * 均未标注的接口直接放行。
  */
 @Injectable()
@@ -24,6 +26,12 @@ export class EntitlementGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    // @Public() 跳过：公开接口不需要权益校验
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass()
+    ]);
+    if (isPublic) return true;
     const writableMeta = this.reflector.getAllAndOverride<WritableMetadata>(ENTITLEMENT_WRITABLE_KEY, [
       context.getHandler(),
       context.getClass()
