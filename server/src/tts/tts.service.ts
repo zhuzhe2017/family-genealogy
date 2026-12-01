@@ -183,9 +183,20 @@ export class TtsService {
   private async synthesizeEdgeTts(text: string, voice: string): Promise<{ buffer: Buffer; duration: number; ext: string; mime: string }> {
     try {
       const tts = new MsEdgeTTS();
-      // 用 mp3 格式：微信小程序 BackgroundAudioManager 真机只支持 mp3/aac/m4a/wav
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(text);
+
+      // 用 SSML 包裹，加情感标签 + prosody 参数让声音鲜活
+      const ssml = this.buildSsml(text);
+      // msedge-tts toStream 的第二个参数支持 prosody options
+      const prosodyOptions = {
+        // 语速稍慢 -10%，适合家谱/古籍朗读（庄重感）
+        rate: '-10%',
+        // 音调正常（古籍用稳重感，不要太飘）
+        pitch: '+0Hz',
+        // 音量正常
+        volume: '+0%'
+      };
+      const { audioStream } = tts.toStream(ssml, prosodyOptions);
 
       const chunks: Buffer[] = [];
       await new Promise<void>((resolve, reject) => {
@@ -205,6 +216,33 @@ export class TtsService {
       this.logger.warn('[tts] msedge-tts synthesize failed, fallback mock:', err?.message || err);
       return { buffer: this.mockMp3Buffer(), duration: 1, ext: 'mp3', mime: 'audio/mpeg' };
     }
+  }
+
+  /** 构建 SSML：用 express-as 加情感，句间加 break 停顿 */
+  private buildSsml(text: string): string {
+    // 把文本按句号/问号/感叹号/分号切割，每句之间加 <break> 停顿
+    const sentences = text
+      .split(/(?<=[。！？；!\?;])/)
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+
+    if (sentences.length === 0) {
+      return `<speak version="1.0" xml:lang="zh-CN"><voice name="placeholder">${text}</voice></speak>`;
+    }
+
+    const parts = sentences.map((s, i) => {
+      // 第一句前不需要 break，后面每句之间加 400ms 停顿
+      const breakTag = i === 0 ? '' : '<break time="400ms"/>';
+      // 根据标点判断情感
+      let expressType = 'serious';        // 庄重（家谱默认）
+      if (/[！!]$/.test(s)) expressType = 'cheerful';     // 感叹句 → 欢快
+      else if (/[?？]$/.test(s)) expressType = 'concerned'; // 疑问句 → 关切
+      else if (/[；;]$/.test(s)) expressType = 'serious';
+
+      return `${breakTag}<express-as type="${expressType}">${s}</express-as>`;
+    }).join('');
+
+    return `<speak version="1.0" xml:lang="zh-CN">${parts}</speak>`;
   }
 
   // =================================================================
