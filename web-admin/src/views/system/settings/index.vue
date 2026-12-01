@@ -1632,9 +1632,9 @@ onMounted(() => {
     <!-- TTS 听书朗读配置面板 -->
     <div v-show="activeTab === 'tts'" class="mt-16px">
       <NSpin :show="ttsLoading">
-        <div v-if="canViewTts" class="max-w-960px mx-auto">
+        <div v-if="canViewTts" class="max-w-960px mx-auto space-y-20px">
           <!-- 当前状态卡片 -->
-          <NCard :bordered="false" class="shadow-sm mb-16px">
+          <NCard :bordered="false" class="shadow-sm">
             <template #header>
               <div class="flex items-center gap-12px">
                 <span class="text-16px font-600">听书朗读 TTS 服务</span>
@@ -1663,7 +1663,7 @@ onMounted(() => {
             </div>
 
             <!-- Provider 卡片 -->
-            <NCard :bordered="true" class="shadow-sm mb-16px">
+            <NCard :bordered="true" class="shadow-sm">
               <template #header>
                 <div class="flex items-center justify-between">
                   <span>微软 Edge Read Aloud</span>
@@ -1676,7 +1676,7 @@ onMounted(() => {
               </div>
             </NCard>
 
-            <NCard :bordered="true" class="shadow-sm mb-16px">
+            <NCard :bordered="true" class="shadow-sm">
               <template #header>
                 <div class="flex items-center justify-between">
                   <span>腾讯云语音合成</span>
@@ -1710,7 +1710,7 @@ onMounted(() => {
               </NForm>
             </NCard>
 
-            <NCard :bordered="true" class="shadow-sm mb-16px">
+            <NCard :bordered="true" class="shadow-sm">
               <template #header>
                 <div class="flex items-center justify-between">
                   <span>火山引擎 / 豆包 TTS</span>
@@ -1762,7 +1762,7 @@ onMounted(() => {
               </NForm>
             </NCard>
 
-            <NCard :bordered="true" class="shadow-sm mb-16px">
+            <NCard :bordered="true" class="shadow-sm">
               <template #header>
                 <div class="flex items-center justify-between">
                   <span>开发 Mock（静音占位）</span>
