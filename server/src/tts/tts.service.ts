@@ -2,32 +2,27 @@
  * TTS 服务 - 文本转语音
  *
  * 设计原则：
- *  1. 分段合成：按句号/问号/感叹号/换行切割，单段 ≤ 200 字
+ *  1. 分段合成：按句号/问号/感叹号/换行切割，单段 ≤ 500 字
  *  2. 并行请求 + 按索引归位拼接（经验证：降低端到端耗时 50%+）
  *  3. 缓存优先：text_hash + voice → 直接返回 URL，二次命中零成本
- *  4. 多 Provider：edge-tts（免费）/ 腾讯云 TTS（规模化），通过 sys_config 切换
- *  5. 零新依赖：用 Node.js 原生 https，参考 LlmService 写法
+ *  4. 多 Provider：edge-tts（免费，WebSocket 版）/ 腾讯云 TTS（规模化）
  *
- * 音色（edge-tts）：
- *   zh-CN-XiaoxiaoNeural  女声 · 温婉柔和
- *   zh-CN-YunxiNeural     男声 · 沉稳（推荐族谱/古籍）
- *   zh-CN-YunyangNeural   男声 · 清朗
- *   zh-CN-XiaoyiNeural    女声 · 活力
+ * Provider：edge-tts（npm 包 edge-tts，通过 WebSocket 连 Edge Read Aloud，免费稳定）
  */
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import * as crypto from 'crypto';
-import { URL } from 'url';
-import * as https from 'https';
 import { CloudStorageUploadService } from '../cloud-storage-config/cloud-storage-upload.service';
 import { ConfigCryptoService } from '../common/crypto/config-crypto.service';
 
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+// @ts-ignore - edge-tts npm 包无类型声明，在服务器上安装即可
+const { tts: edgeTts, getVoices: edgeGetVoices } = require('edge-tts');
+
 /** 默认音色：YunxiNeural 沉稳男声（适合族谱/古籍） */
 const DEFAULT_VOICE = 'zh-CN-YunxiNeural';
-/** 单段最大字数（edge-tts 上限 500，留安全余量） */
-const MAX_SEGMENT_LEN = 200;
-/** 单次合成超时 ms */
-const SEGMENT_TIMEOUT_MS = 15000;
+/** 单段最大字数（edge-tts WebSocket 版单次上限很高，留安全余量） */
+const MAX_SEGMENT_LEN = 500;
 
 /** Provider 默认配置 */
 const PROVIDER_DEFAULTS: Record<string, { baseUrl: string; voiceList: string[] }> = {
@@ -170,7 +165,7 @@ export class TtsService {
   }
 
   // =================================================================
-  // 内部：单段合成（edge-tts 实现）
+  // 内部：单段合成（edge-tts npm 包 WebSocket 实现）
   // =================================================================
 
   private async synthesizeSegment(text: string, voice: string): Promise<{ buffer: Buffer; duration: number }> {
@@ -187,64 +182,22 @@ export class TtsService {
     return { buffer: this.mockMp3Buffer(), duration: Math.max(1, Math.round(text.length / 5)) };
   }
 
-  /** edge-tts REST API（直接 HTTP 调用，无需 npm 依赖） */
+  /** edge-tts npm 包（通过 WebSocket 连 Microsoft Edge Read Aloud，免费稳定） */
   private async synthesizeEdgeTts(text: string, voice: string): Promise<{ buffer: Buffer; duration: number }> {
-    const url = new URL('https://speech.platform.bing.com/consume/synthesize');
-    url.searchParams.set('voice', voice);
-    url.searchParams.set('text', text);
-    url.searchParams.set('output', 'audio-24khz-48kbitrate-mono-mp3');
-
-    const body = `
-<speak version="1.0" xml:lang="zh-CN">
-  <voice name="${voice}">
-    <prosody rate="0" pitch="0">
-      ${text.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' } as any)[c])}
-    </prosody>
-  </voice>
-</speak>`.trim();
-
-    const audio = await this.httpPostBinary(url.toString(), body, {
-      'Content-Type': 'application/ssml+xml',
-      'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-      'User-Agent': 'FamilyGenealogyTTS/1.0'
-    });
-
-    if (!audio || audio.length < 100) {
-      // 失败 → fallback mock
+    try {
+      // edge-tts npm 包：edgeTts(text, { voice }) → 返回 mp3 Buffer
+      const audio = await edgeTts(text, { voice });
+      if (!audio || audio.length < 100) {
+        throw new Error('edge-tts 返回空数据');
+      }
+      // 粗略估算时长（mp3 ≈ 6KB/s）
+      const duration = Math.max(1, Math.round(audio.length / 6144));
+      return { buffer: audio, duration };
+    } catch (err) {
+      this.logger.warn('[tts] edge-tts synthesize failed, fallback mock:', err?.message || err);
+      // 失败 → fallback mock（至少能让播放器正常播，不会报错阻断）
       return { buffer: this.mockMp3Buffer(), duration: 1 };
     }
-
-    // 粗略估算时长（24kHz/48kbps mp3 ≈ 6KB/s）
-    const duration = Math.max(1, Math.round(audio.length / 6144));
-    return { buffer: audio, duration };
-  }
-
-  private httpPostBinary(urlStr: string, body: string, headers: Record<string, string>): Promise<Buffer> {
-    return new Promise((resolve, reject) => {
-      const url = new URL(urlStr);
-      const req = https.request({
-        hostname: url.hostname,
-        path: url.pathname + url.search,
-        method: 'POST',
-        headers: {
-          'Content-Length': Buffer.byteLength(body),
-          ...headers
-        },
-        timeout: SEGMENT_TIMEOUT_MS
-      }, (res) => {
-        if (res.statusCode && res.statusCode >= 300) {
-          reject(new Error(`TTS HTTP ${res.statusCode}`));
-          return;
-        }
-        const chunks: Buffer[] = [];
-        res.on('data', c => chunks.push(c));
-        res.on('end', () => resolve(Buffer.concat(chunks)));
-      });
-      req.on('error', reject);
-      req.on('timeout', () => { req.destroy(new Error('TTS timeout')); });
-      req.write(body);
-      req.end();
-    });
   }
 
   // =================================================================
