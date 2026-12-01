@@ -344,7 +344,7 @@ Page({
   // ============ 免费试听（兜底） ============
   synthesizePreviewChapter: function (chapterId) {
     this.setData({ synthesizing: true, loading: true });
-    wx.showToast({ title: '免费试听前 30 秒', icon: 'none', duration: 2000 });
+    wx.showToast({ title: '免费试听前 5 分钟', icon: 'none', duration: 2000 });
     api.tts.previewChapter(chapterId, { voice: this.data.voice || undefined })
       .then(res => {
         const r = res.data || res;
@@ -365,7 +365,7 @@ Page({
 
   synthesizePreviewText: function (text) {
     this.setData({ synthesizing: true, loading: true });
-    wx.showToast({ title: '免费试听前 30 秒', icon: 'none', duration: 2000 });
+    wx.showToast({ title: '免费试听前 5 分钟', icon: 'none', duration: 2000 });
     api.tts.previewText(text, this.data.voice || undefined)
       .then(res => {
         const r = res.data || res;

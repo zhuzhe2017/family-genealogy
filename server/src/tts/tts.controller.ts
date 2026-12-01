@@ -35,7 +35,7 @@ export class TtsController {
 
   /**
    * 免费试听（公开端点，无需登录）
-   * - 仅合成章节前 PREVIEW_CHARS 字（≈30 秒）
+   * - 仅合成章节前 PREVIEW_CHARS 字（≈ 5 分钟）
    * - 用于非会员体验 + 权益受限场景兜底
    */
   @Public()
