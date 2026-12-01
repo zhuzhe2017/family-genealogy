@@ -184,7 +184,7 @@ export class TtsService {
     try {
       const tts = new MsEdgeTTS();
       // 用 mp3 格式：微信小程序 BackgroundAudioManager 真机只支持 mp3/aac/m4a/wav
-      await tts.setMetadata(voice, OUTPUT_FORMAT.MP3_24KHZ_48KBPS_MONO_MP3);
+      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
       const { audioStream } = tts.toStream(text);
 
       const chunks: Buffer[] = [];
