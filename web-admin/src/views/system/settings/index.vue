@@ -1630,7 +1630,7 @@ onMounted(() => {
     </div>
 
     <!-- TTS 听书朗读配置面板 -->
-    <div v-else-if="activeTab === 'tts'" class="mt-16px">
+    <div v-show="activeTab === 'tts'" class="mt-16px">
       <NSpin :show="ttsLoading">
         <div v-if="canViewTts" class="max-w-960px mx-auto">
           <!-- 当前状态卡片 -->
