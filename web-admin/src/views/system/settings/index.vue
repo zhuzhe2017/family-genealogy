@@ -1664,21 +1664,23 @@ onMounted(() => {
 
             <!-- Provider 卡片 -->
             <NCard :bordered="true" class="shadow-sm mb-16px">
-              <template #header>微软 Edge Read Aloud</template>
+              <template #header>
+                <div class="flex items-center justify-between">
+                  <span>微软 Edge Read Aloud</span>
+                  <NTag v-if="ttsModel.provider === 'edge-tts'" type="success" size="small">← 当前使用</NTag>
+                </div>
+              </template>
               <div class="text-13px text-#999 mb-12px">
                 免费方案，通过 WebSocket 连接 Microsoft Edge 浏览器内置的 Read Aloud 服务。
                 服务器需能访问 <code>edge.microsoft.com</code>。零密钥配置。
               </div>
-              <template #footer>
-                <NSwitch v-model:value="ttsModel.provider" :value="'edge-tts'" :disabled="!canUpdateTts" />
-              </template>
             </NCard>
 
             <NCard :bordered="true" class="shadow-sm mb-16px">
               <template #header>
                 <div class="flex items-center justify-between">
                   <span>腾讯云语音合成</span>
-                  <NSwitch v-model:value="ttsModel.provider" :value="'tencent'" :disabled="!canUpdateTts" />
+                  <NTag v-if="ttsModel.provider === 'tencent'" type="success" size="small">← 当前使用</NTag>
                 </div>
               </template>
 
@@ -1712,7 +1714,7 @@ onMounted(() => {
               <template #header>
                 <div class="flex items-center justify-between">
                   <span>火山引擎 / 豆包 TTS</span>
-                  <NSwitch v-model:value="ttsModel.provider" :value="'volcengine'" :disabled="!canUpdateTts" />
+                  <NTag v-if="ttsModel.provider === 'volcengine'" type="success" size="small">← 当前使用</NTag>
                 </div>
               </template>
 
@@ -1764,7 +1766,7 @@ onMounted(() => {
               <template #header>
                 <div class="flex items-center justify-between">
                   <span>开发 Mock（静音占位）</span>
-                  <NSwitch v-model:value="ttsModel.provider" :value="'mock'" :disabled="!canUpdateTts" />
+                  <NTag v-if="ttsModel.provider === 'mock'" type="warning" size="small">← 当前使用</NTag>
                 </div>
               </template>
               <div class="text-13px text-#999">仅用于前端调试，合成返回占位静音。</div>
