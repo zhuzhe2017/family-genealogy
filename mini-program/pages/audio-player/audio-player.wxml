@@ -1,94 +1,192 @@
 <!--pages/audio-player/audio-player.wxml-->
 <view class="player-wrap">
 
-  <!-- 合成中 -->
-  <view wx:if="{{synthesizing}}" class="synthesizing-mask">
-    <view class="synthesizing-spinner"></view>
-    <view class="synthesizing-text">AI 正在为您朗读...</view>
-    <view class="synthesizing-hint">首次合成可能需要 30 秒左右，后续自动走缓存</view>
-  </view>
+  <!-- ============ 选书模式 ============ -->
+  <block wx:if="{{mode === 'select'}}">
 
-  <!-- 主面板 -->
-  <view wx:else class="player-panel">
+    <!-- 文档列表 -->
+    <block wx:if="{{!selectedDocId}}">
 
-    <!-- 封面 + 标题 -->
-    <view class="cover-wrap">
-      <view class="cover">
-        <view class="cover-inner">
-          <text class="cover-icon">🎧</text>
+      <!-- 公共古籍 -->
+      <view class="section">
+        <view class="section-title">📚 公共古籍</view>
+        <view wx:if="{{loadingDocs}}" class="loading-hint">加载中...</view>
+        <view wx:elif="{{docsPublic.length === 0}}" class="empty-hint">暂无公共古籍</view>
+        <view wx:else class="doc-list">
+          <view
+            wx:for="{{docsPublic}}"
+            wx:key="id"
+            class="doc-card"
+            data-id="{{item.id}}"
+            data-title="{{item.title}}"
+            bindtap="onSelectDoc"
+          >
+            <view class="doc-emoji">📖</view>
+            <view class="doc-info">
+              <view class="doc-title">{{item.title}}</view>
+              <view class="doc-sub">
+                <text wx:if="{{item.subtitle}}">{{item.subtitle}}</text>
+                <text wx:if="{{item.subtitle && item.chapterCount > 0}}"> · </text>
+                <text wx:if="{{item.chapterCount > 0}}">{{item.chapterCount}} 章</text>
+              </view>
+            </view>
+            <view class="doc-arrow">›</view>
+          </view>
         </view>
       </view>
-      <view class="info">
-        <view class="title">{{title}}</view>
-        <view class="sub">
-          <text wx:if="{{chapterId}}">章节 {{chapterId}}</text>
-          <text wx:else>{{voices.length > 0 ? voices[0].provider + ' · AI 朗读' : 'AI 朗读'}}</text>
+
+      <!-- 家族私有文档 -->
+      <view class="section" wx:if="{{docsFamily.length > 0}}">
+        <view class="section-title">📁 我的家谱</view>
+        <view class="doc-list">
+          <view
+            wx:for="{{docsFamily}}"
+            wx:key="id"
+            class="doc-card family"
+            data-id="{{item.id}}"
+            data-title="{{item.title}}"
+            bindtap="onSelectDoc"
+          >
+            <view class="doc-emoji">📜</view>
+            <view class="doc-info">
+              <view class="doc-title">{{item.title}}</view>
+              <view class="doc-sub">
+                <text wx:if="{{item.subtitle}}">{{item.subtitle}}</text>
+                <text wx:if="{{item.subtitle && item.chapterCount > 0}}"> · </text>
+                <text wx:if="{{item.chapterCount > 0}}">{{item.chapterCount}} 章</text>
+              </view>
+            </view>
+            <view class="doc-arrow">›</view>
+          </view>
         </view>
       </view>
-    </view>
 
-    <!-- 进度条 -->
-    <view class="progress-wrap">
-      <slider
-        class="progress"
-        min="0"
-        max="{{duration || 100}}"
-        value="{{currentTime}}"
-        activeColor="#8B1A1A"
-        backgroundColor="#e8e0d0"
-        block-color="#8B1A1A"
-        block-size="18"
-        bindchange="onSeek"
-      />
-      <view class="time-label">
-        <text>{{currentTimeText}}</text>
-        <text>{{durationText}}</text>
+    </block>
+
+    <!-- 章节列表 -->
+    <block wx:else>
+      <view class="chapters-header">
+        <view class="back-btn" bindtap="onBackDoc">‹ 返回</view>
+        <view class="chapters-title">{{selectedDocTitle}}</view>
       </view>
-    </view>
-
-    <!-- 播放控制 -->
-    <view class="controls">
-      <view
-        class="play-btn {{playing ? 'playing' : ''}}"
-        bindtap="togglePlay"
-      >
-        <text class="play-icon">{{playing ? '⏸' : '▶'}}</text>
-      </view>
-    </view>
-
-    <!-- 倍速 -->
-    <view class="rate-row">
-      <view class="rate-label">倍速</view>
-      <view class="rate-chips">
+      <view wx:if="{{loadingChapters}}" class="loading-hint">加载章节中...</view>
+      <view wx:elif="{{selectedChapters.length === 0}}" class="empty-hint">该古籍暂无章节</view>
+      <view wx:else class="chapter-list">
         <view
-          wx:for="{{rates}}"
-          wx:key="*this"
-          class="rate-chip {{rateIndex === index ? 'active' : ''}}"
-          data-idx="{{index}}"
-          bindtap="onRateTap"
+          wx:for="{{selectedChapters}}"
+          wx:key="id"
+          class="chapter-item {{item.hasChildren ? 'group' : ''}}"
+          style="padding-left: {{item.depth * 32 + 24}}rpx;"
+          data-id="{{item.id}}"
+          data-title="{{item.title}}"
+          bindtap="onSelectChapter"
         >
-          {{item}}x
+          <view class="chapter-title">{{item.title}}</view>
+          <view wx:if="{{!item.hasChildren}}" class="chapter-play">🎧</view>
         </view>
       </view>
+    </block>
+
+  </block>
+
+  <!-- ============ 播放模式 ============ -->
+  <block wx:else>
+
+    <!-- 合成中 -->
+    <view wx:if="{{synthesizing}}" class="synthesizing-mask">
+      <view class="synthesizing-spinner"></view>
+      <view class="synthesizing-text">AI 正在为您朗读...</view>
+      <view class="synthesizing-hint">首次合成可能需要 30 秒左右，后续自动走缓存</view>
     </view>
 
-    <!-- 定时关闭 -->
-    <view class="timer-row">
-      <view class="timer-label">定时关闭</view>
-      <view class="timer-chips">
+    <!-- 主面板 -->
+    <view wx:else class="player-panel">
+
+      <!-- 返回选书 -->
+      <view class="top-bar">
+        <view class="back-btn" bindtap="backToSelect">‹ 换一章</view>
+      </view>
+
+      <!-- 封面 + 标题 -->
+      <view class="cover-wrap">
+        <view class="cover">
+          <view class="cover-inner">
+            <text class="cover-icon">🎧</text>
+          </view>
+        </view>
+        <view class="info">
+          <view class="title">{{title}}</view>
+          <view class="sub">
+            <text wx:if="{{chapterId}}">章节 {{chapterId}}</text>
+            <text wx:else>{{voices.length > 0 ? voices[0].provider + ' · AI 朗读' : 'AI 朗读'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 进度条 -->
+      <view class="progress-wrap">
+        <slider
+          class="progress"
+          min="0"
+          max="{{duration || 100}}"
+          value="{{currentTime}}"
+          activeColor="#8B1A1A"
+          backgroundColor="#e8e0d0"
+          block-color="#8B1A1A"
+          block-size="18"
+          bindchange="onSeek"
+        />
+        <view class="time-label">
+          <text>{{currentTimeText}}</text>
+          <text>{{durationText}}</text>
+        </view>
+      </view>
+
+      <!-- 播放控制 -->
+      <view class="controls">
         <view
-          wx:for="{{timerPresets}}"
-          wx:key="*this"
-          class="timer-chip {{timerMinutes === item ? 'active' : ''}}"
-          data-min="{{item}}"
-          bindtap="onTimerTap"
+          class="play-btn {{playing ? 'playing' : ''}}"
+          bindtap="togglePlay"
         >
-          {{item === 0 ? '不启用' : item + '分钟'}}
+          <text class="play-icon">{{playing ? '⏸' : '▶'}}</text>
         </view>
       </view>
-      <view wx:if="{{timerDisplay}}" class="timer-active">⏰ {{timerDisplay}}</view>
+
+      <!-- 倍速 -->
+      <view class="rate-row">
+        <view class="rate-label">倍速</view>
+        <view class="rate-chips">
+          <view
+            wx:for="{{rates}}"
+            wx:key="*this"
+            class="rate-chip {{rateIndex === index ? 'active' : ''}}"
+            data-idx="{{index}}"
+            bindtap="onRateTap"
+          >
+            {{item}}x
+          </view>
+        </view>
+      </view>
+
+      <!-- 定时关闭 -->
+      <view class="timer-row">
+        <view class="timer-label">定时关闭</view>
+        <view class="timer-chips">
+          <view
+            wx:for="{{timerPresets}}"
+            wx:key="*this"
+            class="timer-chip {{timerMinutes === item ? 'active' : ''}}"
+            data-min="{{item}}"
+            bindtap="onTimerTap"
+          >
+            {{item === 0 ? '不启用' : item + '分钟'}}
+          </view>
+        </view>
+        <view wx:if="{{timerDisplay}}" class="timer-active">⏰ {{timerDisplay}}</view>
+      </view>
+
     </view>
 
-  </view>
+  </block>
 
 </view>

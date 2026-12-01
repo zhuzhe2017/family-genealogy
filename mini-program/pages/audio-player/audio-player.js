@@ -7,6 +7,7 @@
  *   text       可选  直接合成传入的文本（优先 chapterId）
  *   title      可选  展示标题
  *   voice      可选  音色
+ *   都不传    → 进入选书界面（mode='select'）
  *
  * 播放能力：
  *   - 微信 backgroundAudioManager（后台播放）
@@ -20,14 +21,32 @@ const POS_KEY = 'audio_pos_'; // + chapterId or md5(text)
 
 Page({
   data: {
+    // ===== 通用 =====
     familyId: null,
     chapterId: null,
+    docId: '',
+    docTitle: '',
     title: '',
     voice: '',
     voices: [],
 
-    synthesizing: false,  // 合成中
-    loading: false,        // 音频加载中
+    // ===== 模式 =====
+    mode: 'select',  // 'select' = 选书选章节, 'play' = 播放
+
+    // ===== 选书界面 =====
+    docsPublic: [],        // 公共古籍
+    docsFamily: [],        // 家族私有文档
+    loadingDocs: false,
+    selectedDocId: '',     // 选中的文档 id
+    selectedDocTitle: '',
+    selectedChapters: [],  // 文档的章节列表
+    loadingChapters: false,
+    selectedChapterId: null,
+    selectedChapterTitle: '',
+
+    // ===== 播放界面 =====
+    synthesizing: false,
+    loading: false,
     playing: false,
     currentTime: 0,
     duration: 0,
@@ -36,10 +55,9 @@ Page({
     rate: 1.0,
     rates: [0.5, 1.0, 1.25, 1.5, 2.0],
     rateIndex: 1,
-    timerMinutes: 0,      // 定时关闭，0 = 不启用
+    timerMinutes: 0,
     timerPresets: [0, 15, 30, 60],
     timerDisplay: '',
-
     audioUrl: ''
   },
 
@@ -62,31 +80,153 @@ Page({
     }
 
     this.setData({ familyId, chapterId, title, voice });
-    wx.setNavigationBarTitle({ title: '听书 · ' + title.slice(0, 14) });
 
     // 初始化 backgroundAudioManager
     this.bam = wx.getBackgroundAudioManager();
     this.bindBamEvents();
-
-    // 载入音色列表 + 开始合成
     this.loadVoices();
 
-    if (chapterId) {
-      this.loadOrSynthesizeChapter();
-    } else if (text) {
-      this.synthesizeText(text);
+    if (chapterId || text) {
+      // 直接播放模式
+      this.setData({ mode: 'play' });
+      wx.setNavigationBarTitle({ title: '听书 · ' + title.slice(0, 14) });
+      if (chapterId) {
+        this.loadOrSynthesizeChapter();
+      } else {
+        this.synthesizeText(text);
+      }
+      this.restorePosition();
     } else {
-      wx.showToast({ title: '缺少章节或文本', icon: 'none' });
+      // 选书模式
+      this.setData({ mode: 'select' });
+      wx.setNavigationBarTitle({ title: '听书 · 选书' });
+      this.loadDocs();
     }
-
-    // 恢复上次播放位置
-    this.restorePosition();
   },
 
   onUnload: function () {
     this.savePosition();
     if (this.timerHandle) { clearTimeout(this.timerHandle); this.timerHandle = null; }
     if (this.bam) { try { this.bam.stop(); } catch {} }
+  },
+
+  // ============ 选书：加载文档列表 ============
+  loadDocs: function () {
+    this.setData({ loadingDocs: true });
+    const publicPromise = api.culturalDoc.getPublicList({ page: 1, pageSize: 20 })
+      .then(r => r.data?.list || [])
+      .catch(() => []);
+    const familyPromise = api.culturalDoc.getFamilyList(this.data.familyId, { page: 1, pageSize: 20 })
+      .then(r => r.data?.list || [])
+      .catch(() => []);
+
+    Promise.all([publicPromise, familyPromise]).then(([pub, fam]) => {
+      this.setData({
+        docsPublic: this._normalizeDocs(pub),
+        docsFamily: this._normalizeDocs(fam),
+        loadingDocs: false
+      });
+    });
+  },
+
+  _normalizeDocs: function (list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(d => ({
+      id: d.id || d.doc_id || '',
+      title: d.title || '未命名',
+      subtitle: d.dynasty || d.author || d.type_label || '',
+      chapterCount: d.chapter_count || d.chapterCount || 0,
+      category: d.category || ''
+    }));
+  },
+
+  // ============ 选书：选文档 → 加载章节 ============
+  onSelectDoc: function (e) {
+    const id = e.currentTarget.dataset.id;
+    const title = e.currentTarget.dataset.title;
+    if (!id || id === this.data.selectedDocId) return;
+
+    this.setData({
+      selectedDocId: id,
+      selectedDocTitle: title,
+      selectedChapterId: null,
+      selectedChapterTitle: '',
+      selectedChapters: [],
+      loadingChapters: true
+    });
+
+    api.culturalDoc.getPublicChapters(id).then(res => {
+      const chapters = this._normalizeChapters(res.data || res || []);
+      this.setData({ selectedChapters: chapters, loadingChapters: false });
+    }).catch(() => {
+      this.setData({ loadingChapters: false });
+      wx.showToast({ title: '章节加载失败', icon: 'none' });
+    });
+  },
+
+  _normalizeChapters: function (raw) {
+    // 章节可能是树（含 children）或扁平数组
+    const flat = [];
+    const walk = function (arr, depth) {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(c => {
+        flat.push({
+          id: c.id,
+          title: c.title || c.name || ('章节 ' + c.id),
+          depth: depth || 0,
+          hasChildren: Array.isArray(c.children) && c.children.length > 0
+        });
+        if (c.children) walk(c.children, (depth || 0) + 1);
+      });
+    };
+    walk(raw);
+    return flat;
+  },
+
+  // ============ 选书：选章节 → 开始合成 ============
+  onSelectChapter: function (e) {
+    const id = Number(e.currentTarget.dataset.id);
+    const title = e.currentTarget.dataset.title;
+    if (!id) return;
+
+    this.setData({
+      selectedChapterId: id,
+      selectedChapterTitle: title
+    });
+
+    // 切换到播放模式，开始合成
+    const displayTitle = this.data.selectedDocTitle + ' · ' + title;
+    this.setData({
+      mode: 'play',
+      chapterId: id,
+      title: displayTitle
+    });
+    wx.setNavigationBarTitle({ title: '听书 · ' + displayTitle.slice(0, 14) });
+    this.loadOrSynthesizeChapter();
+  },
+
+  // ============ 选书：从章节列表返回文档列表 ============
+  onBackDoc: function () {
+    this.setData({
+      selectedDocId: '',
+      selectedDocTitle: '',
+      selectedChapters: [],
+      selectedChapterId: null,
+      selectedChapterTitle: ''
+    });
+  },
+
+  // ============ 选书：从播放返回选书界面 ============
+  backToSelect: function () {
+    if (this.bam) { try { this.bam.stop(); } catch {} }
+    this.setData({
+      mode: 'select',
+      audioUrl: '',
+      playing: false,
+      selectedChapterId: null,
+      selectedChapterTitle: ''
+    });
+    wx.setNavigationBarTitle({ title: '听书 · 选书' });
   },
 
   // ============ BAM 事件绑定 ============
@@ -104,7 +244,6 @@ Page({
     });
     this.bam.onCanplay(() => {
       this.setData({ loading: false });
-      // 首次触发，尝试读取 duration
       setTimeout(() => {
         try {
           const d = this.bam.duration;
@@ -133,25 +272,19 @@ Page({
       if (!this.data.voice && res.data && res.data.length > 0) {
         this.setData({ voice: res.data[0].name });
       }
-    }).catch(() => {
-      // 不阻塞主流程
-    });
+    }).catch(() => {});
   },
 
   loadOrSynthesizeChapter: function () {
     const fid = this.data.familyId;
     const cid = this.data.chapterId;
-
-    // 先查缓存
     this.setData({ loading: true });
     api.tts.getChapterAudio(fid, cid).then(res => {
       if (res.data && res.data.hit && res.data.audioUrl) {
-        // 缓存命中 → 直接播放
         const dur = res.data.duration_sec || 0;
         this.setData({ audioUrl: res.data.audioUrl, duration: dur, durationText: this.formatTime(dur) });
         this.play();
       } else {
-        // 未命中 → 合成
         this.synthesizeChapter();
       }
     }).catch(() => {
