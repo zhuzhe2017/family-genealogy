@@ -43,6 +43,9 @@ const PROVIDER_DEFAULTS: Record<string, { baseUrl: string; voiceList: string[] }
 
 @Injectable()
 export class TtsService {
+  /** 免费试听截断字数：约 300 字 ≈ 30 秒 */
+  static readonly PREVIEW_CHARS = 300;
+
   private readonly logger = new Logger(TtsService.name);
   private provider: string = 'edge-tts';
   private voiceList: string[] = PROVIDER_DEFAULTS['edge-tts'].voiceList;

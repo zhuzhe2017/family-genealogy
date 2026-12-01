@@ -672,6 +672,24 @@ const tts = {
   /** 查询章节缓存音频（不触发合成，未命中返回 null） */
   getChapterAudio: function (familyId, chapterId) {
     return request({ url: '/tts/' + familyId + '/chapter/' + chapterId });
+  },
+  /** 免费试听章节（公开，无需登录，只合成前 300 字 ≈ 30 秒） */
+  previewChapter: function (chapterId, data) {
+    return request({
+      url: '/tts/preview/chapter/' + chapterId,
+      method: 'POST',
+      data: data || {},
+      skipEntitlementGuide: true   // 试听是兜底，不要再弹会员引导
+    });
+  },
+  /** 免费试听文本（公开，无需登录） */
+  previewText: function (text, voice) {
+    return request({
+      url: '/tts/preview',
+      method: 'POST',
+      data: { text: text, voice: voice },
+      skipEntitlementGuide: true
+    });
   }
 };
 

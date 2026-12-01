@@ -33,6 +33,51 @@ export class TtsController {
     return this.tts.getVoices();
   }
 
+  /**
+   * 免费试听（公开端点，无需登录）
+   * - 仅合成章节前 PREVIEW_CHARS 字（≈30 秒）
+   * - 用于非会员体验 + 权益受限场景兜底
+   */
+  @Public()
+  @Post('preview/chapter/:chapterId')
+  async previewChapter(
+    @Param('chapterId', ParseIntPipe) chapterId: number,
+    @Body() body: { voice?: string; field?: 'content' | 'translated' } = {}
+  ) {
+    const field = body.field === 'translated' ? 'translated' : 'content';
+    const voice = body.voice;
+
+    const rows = await this.dataSource.query<any[]>(
+      `SELECT c.${field} AS text FROM \`cultural_document_chapter\` c WHERE c.id = ? LIMIT 1`,
+      [chapterId]
+    );
+    if (rows.length === 0) {
+      throw new HttpException('章节不存在', HttpStatus.NOT_FOUND);
+    }
+    const text = String(rows[0].text || '').trim();
+    if (!text) {
+      throw new HttpException('该章节暂无内容', HttpStatus.BAD_REQUEST);
+    }
+
+    const previewText = text.slice(0, TtsService.PREVIEW_CHARS);
+    const result = await this.tts.synthesize(previewText, voice, chapterId);
+    return { ...result, preview: true, previewChars: TtsService.PREVIEW_CHARS };
+  }
+
+  /** 免费试听（通用文本传入） */
+  @Public()
+  @Post('preview')
+  async previewText(
+    @Body() body: { text: string; voice?: string }
+  ) {
+    if (!body.text || !body.text.trim()) {
+      throw new HttpException('文本内容不能为空', HttpStatus.BAD_REQUEST);
+    }
+    const previewText = body.text.trim().slice(0, TtsService.PREVIEW_CHARS);
+    const result = await this.tts.synthesize(previewText, body.voice);
+    return { ...result, preview: true, previewChars: TtsService.PREVIEW_CHARS };
+  }
+
   /** 通用合成接口（文本直接传入） */
   @Post(':familyId/synthesize')
   @Entitlement(Capability.TtsListen)

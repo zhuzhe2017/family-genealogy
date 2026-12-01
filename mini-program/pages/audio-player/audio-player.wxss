@@ -225,6 +225,19 @@ page { background: var(--bg-dark); height: 100%; }
   flex-shrink: 0;
 }
 .cover-icon { font-size: 96rpx; filter: sepia(0.3); }
+.cover-inner { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.preview-badge {
+  position: absolute;
+  bottom: 8rpx;
+  right: 8rpx;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  background: var(--seal);
+  color: #fff;
+  border-radius: 8rpx;
+  font-family: var(--font-song);
+  letter-spacing: 1rpx;
+}
 .info { flex: 1; }
 .title {
   font-family: var(--font-kai);

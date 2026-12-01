@@ -112,13 +112,17 @@
         <view class="cover">
           <view class="cover-inner">
             <text class="cover-icon">🎧</text>
+            <view wx:if="{{preview}}" class="preview-badge">🔓 试听</view>
           </view>
         </view>
         <view class="info">
           <view class="title">{{title}}</view>
           <view class="sub">
-            <text wx:if="{{chapterId}}">章节 {{chapterId}}</text>
-            <text wx:else>{{voices.length > 0 ? voices[0].provider + ' · AI 朗读' : 'AI 朗读'}}</text>
+            <block wx:if="{{preview}}">🔓 免费试听前 30 秒 · 升级会员听全文</block>
+            <block wx:else>
+              <text wx:if="{{chapterId}}">章节 {{chapterId}}</text>
+              <text wx:else>{{voices.length > 0 ? voices[0].provider + ' · AI 朗读' : 'AI 朗读'}}</text>
+            </block>
           </view>
         </view>
       </view>

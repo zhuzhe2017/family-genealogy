@@ -48,6 +48,7 @@ Page({
     synthesizing: false,
     loading: false,
     playing: false,
+    preview: false,        // 是否试听模式
     currentTime: 0,
     duration: 0,
     currentTimeText: '00:00',
@@ -307,8 +308,13 @@ Page({
         this.play();
       })
       .catch(err => {
-        this.setData({ synthesizing: false, loading: false });
-        this.handleTtsError(err);
+        // 权益受限 → 自动 fallback 免费试听
+        if (err && err.entitlement) {
+          this.synthesizePreviewChapter(cid);
+        } else {
+          this.setData({ synthesizing: false, loading: false });
+          this.handleTtsError(err);
+        }
       });
   },
 
@@ -319,6 +325,53 @@ Page({
         const r = res.data || res;
         this.setData({
           synthesizing: false,
+          audioUrl: r.audioUrl,
+          duration: r.durationSec || 0,
+          durationText: this.formatTime(r.durationSec || 0)
+        });
+        this.play();
+      })
+      .catch(err => {
+        if (err && err.entitlement) {
+          this.synthesizePreviewText(text);
+        } else {
+          this.setData({ synthesizing: false, loading: false });
+          this.handleTtsError(err);
+        }
+      });
+  },
+
+  // ============ 免费试听（兜底） ============
+  synthesizePreviewChapter: function (chapterId) {
+    this.setData({ synthesizing: true, loading: true });
+    wx.showToast({ title: '免费试听前 30 秒', icon: 'none', duration: 2000 });
+    api.tts.previewChapter(chapterId, { voice: this.data.voice || undefined })
+      .then(res => {
+        const r = res.data || res;
+        this.setData({
+          synthesizing: false,
+          preview: true,
+          audioUrl: r.audioUrl,
+          duration: r.durationSec || 0,
+          durationText: this.formatTime(r.durationSec || 0)
+        });
+        this.play();
+      })
+      .catch(err => {
+        this.setData({ synthesizing: false, loading: false });
+        this.handleTtsError(err);
+      });
+  },
+
+  synthesizePreviewText: function (text) {
+    this.setData({ synthesizing: true, loading: true });
+    wx.showToast({ title: '免费试听前 30 秒', icon: 'none', duration: 2000 });
+    api.tts.previewText(text, this.data.voice || undefined)
+      .then(res => {
+        const r = res.data || res;
+        this.setData({
+          synthesizing: false,
+          preview: true,
           audioUrl: r.audioUrl,
           duration: r.durationSec || 0,
           durationText: this.formatTime(r.durationSec || 0)
