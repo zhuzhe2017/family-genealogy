@@ -55,7 +55,7 @@
     "pages/ai-chat/ai-chat",
     "pages/tools/tools",
     "pages/dict-list/dict-list",
-    "pages/relation-tool/relation-tool",
+    "pages/generation/generation",
     "pages/ocr-import/ocr-import",
     "pages/migration-map/migration-map"
   ],

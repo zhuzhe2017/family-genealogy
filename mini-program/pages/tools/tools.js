@@ -1,6 +1,6 @@
 /**
  * 文化工具箱主页
- * 入口卡片网格：字辈 / 堂号 / 家谱术语 / 亲属关系 / 古籍快查 / 听书
+ * 入口卡片网格：字辈 / 堂号 / 家谱术语 / 手写录入 / 时空地图 / 古籍快查
  */
 const api = require('../../utils/api.js');
 
@@ -9,7 +9,6 @@ const TOOLS = [
   { key: 'zibei',       label: '字辈查字',     emoji: '🔤', color: '#8B1A1A',    category: 'zibei' },
   { key: 'tanghao',     label: '堂号辞典',     emoji: '🏛️', color: '#2d6a4f',    category: 'tanghao' },
   { key: 'terminology', label: '家谱术语',     emoji: '📜', color: '#5a4a3a',    category: 'terminology' },
-  { key: 'relation',    label: '亲属关系',     emoji: '🔗', color: '#e07a5f',    page: '/pages/relation-tool/relation-tool' },
   { key: 'ocr-import',  label: '手写录入',     emoji: '✍️', color: '#7b2cbf',    page: '/pages/ocr-import/ocr-import' },
   { key: 'migration',   label: '时空地图',     emoji: '🗺️', color: '#457b9d',    page: '/pages/migration-map/migration-map' },
   { key: 'cultural',    label: '古籍快查',     emoji: '📖', color: '#457b9d',    page: '/pages/cultural-index/cultural-index' }
@@ -57,7 +56,7 @@ Page({
     if (!tool) return;
 
     // 需要登录态的入口先检查 familyId
-    const needFamily = ['relation'];
+    const needFamily = [];
     if (needFamily.includes(key) && !this.data.familyId) {
       wx.showToast({ title: '请先绑定家族', icon: 'none' });
       return;
