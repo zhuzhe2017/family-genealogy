@@ -636,64 +636,6 @@ const aiAssistant = {
 };
 
 /**
- * TTS 听书接口（识典古籍对标 · 阶段 4）
- * 所有端点都需要 JWT 登录态 + TtsListen 会员权益
- */
-const tts = {
-  /** 获取可用音色列表（公开） */
-  getVoices: function () {
-    return request({ url: '/tts/voices' });
-  },
-  /**
-   * 通用文本合成音频
-   * @param {number} familyId
-   * @param {object} data { text, voice? }
-   */
-  synthesize: function (familyId, data) {
-    return request({
-      url: '/tts/' + familyId + '/synthesize',
-      method: 'POST',
-      data: data
-    });
-  },
-  /**
-   * 按章节正文合成音频（自动从数据库取 content/translated）
-   * @param {number} familyId
-   * @param {number} chapterId
-   * @param {object} data { voice?, field? } field='content'|'translated'
-   */
-  synthesizeChapter: function (familyId, chapterId, data) {
-    return request({
-      url: '/tts/' + familyId + '/chapter/' + chapterId,
-      method: 'POST',
-      data: data || {}
-    });
-  },
-  /** 查询章节缓存音频（不触发合成，未命中返回 null） */
-  getChapterAudio: function (familyId, chapterId) {
-    return request({ url: '/tts/' + familyId + '/chapter/' + chapterId });
-  },
-  /** 免费试听章节（公开，无需登录，只合成前 300 字 ≈ 30 秒） */
-  previewChapter: function (chapterId, data) {
-    return request({
-      url: '/tts/preview/chapter/' + chapterId,
-      method: 'POST',
-      data: data || {},
-      skipEntitlementGuide: true   // 试听是兜底，不要再弹会员引导
-    });
-  },
-  /** 免费试听文本（公开，无需登录） */
-  previewText: function (text, voice) {
-    return request({
-      url: '/tts/preview',
-      method: 'POST',
-      data: { text: text, voice: voice },
-      skipEntitlementGuide: true
-    });
-  }
-};
-
-/**
  * 文化字典接口（识典古籍对标 · 阶段 1.6 补齐后端）
  * 全部公开端点，无需登录
  * - zibei      字辈
@@ -822,4 +764,4 @@ const timelineMap = {
   }
 };
 
-module.exports = { auth, family, familyMember, content, category, subscription, member, backup, worship, invitation, banner, plugin, gathering, fund, kinship, culturalDoc, aiAssistant, tts, culturalDict, generationTable, ocr, timelineMap };
+module.exports = { auth, family, familyMember, content, category, subscription, member, backup, worship, invitation, banner, plugin, gathering, fund, kinship, culturalDoc, aiAssistant, culturalDict, generationTable, ocr, timelineMap };

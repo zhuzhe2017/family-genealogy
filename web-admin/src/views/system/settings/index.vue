@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, h, onMounted, reactive, ref, watch } from 'vue';
 import { useDialog, useMessage } from 'naive-ui';
 import { useMediaQuery } from '@vueuse/core';
@@ -21,12 +21,6 @@ import {
   fetchPayConfig,
   fetchSavePayConfig,
   fetchTestPayConnection,
-  fetchTtsConfig,
-  fetchSaveTtsConfig,
-  fetchReloadTts,
-  type TtsFullConfig,
-  type TtsProvider,
-  type TtsProviderDetail,
   type SystemConfigGroups,
   type SystemLogItem,
   type CloudStorageFullConfig,
@@ -572,135 +566,7 @@ watch(() => aiModel.provider, (newProvider, oldProvider) => {
   }
 });
 
-// ==================== TTS 语音合成配置 ====================
-const ttsLoading = ref(false);
-const ttsSaving = ref(false);
-const ttsReloading = ref(false);
-const ttsConfig = ref<TtsFullConfig>({
-  provider: 'edge-tts',
-  tencent: { secretId: '', secretKey: '' },
-  volcengine: { accessKey: '', secretKey: '', appId: '', cluster: '' },
-  providers: [],
-  current: { provider: 'edge-tts', label: '', voices: [], configured: true }
-});
 
-const ttsModel = reactive({
-  provider: 'edge-tts' as TtsProvider,
-  tencent: { secretId: '', secretKey: '' },
-  volcengine: { accessKey: '', secretKey: '', appId: '', cluster: '' },
-  tencentMasked: { secretId: false, secretKey: false },
-  volcengineMasked: { accessKey: false, secretKey: false, appId: false, cluster: false }
-});
-
-const ttsProviderOptions = computed(() => [
-  { label: '微软 Edge Read Aloud（免费，需服务器可访问 edge.microsoft.com）', value: 'edge-tts' },
-  { label: '腾讯云语音合成（商用付费，¥0.1/千字符）', value: 'tencent' },
-  { label: '火山引擎/豆包 TTS（商用付费，情感控制最强，¥0.3-0.5/千字符）', value: 'volcengine' },
-  { label: '开发 Mock（静音占位，仅调试用）', value: 'mock' }
-]);
-
-async function loadTtsConfig() {
-  ttsLoading.value = true;
-  try {
-    const { data } = await fetchTtsConfig();
-    if (!data) return;
-    ttsConfig.value = data;
-    ttsModel.provider = data.provider;
-
-    // 腾讯云
-    if (data.tencent) {
-      ttsModel.tencent.secretId = data.tencent.secretId || '';
-      ttsModel.tencent.secretKey = data.tencent.secretKey || '';
-      ttsModel.tencentMasked.secretId = !!data.tencent.secretId;
-      ttsModel.tencentMasked.secretKey = !!data.tencent.secretKey;
-      if (ttsModel.tencentMasked.secretId) ttsModel.tencent.secretId = '********';
-      if (ttsModel.tencentMasked.secretKey) ttsModel.tencent.secretKey = '********';
-    }
-
-    // 火山引擎
-    if (data.volcengine) {
-      ttsModel.volcengine.accessKey = data.volcengine.accessKey || '';
-      ttsModel.volcengine.secretKey = data.volcengine.secretKey || '';
-      ttsModel.volcengine.appId = data.volcengine.appId || '';
-      ttsModel.volcengine.cluster = data.volcengine.cluster || '';
-      ttsModel.volcengineMasked.accessKey = !!data.volcengine.accessKey;
-      ttsModel.volcengineMasked.secretKey = !!data.volcengine.secretKey;
-      ttsModel.volcengineMasked.appId = !!data.volcengine.appId;
-      ttsModel.volcengineMasked.cluster = !!data.volcengine.cluster;
-      if (ttsModel.volcengineMasked.accessKey) ttsModel.volcengine.accessKey = '********';
-      if (ttsModel.volcengineMasked.secretKey) ttsModel.volcengine.secretKey = '********';
-      if (ttsModel.volcengineMasked.appId) ttsModel.volcengine.appId = '********';
-      if (ttsModel.volcengineMasked.cluster) ttsModel.volcengine.cluster = '********';
-    }
-  } finally {
-    ttsLoading.value = false;
-  }
-}
-
-function onTtsFieldFocus(provider: 'tencent' | 'volcengine', field: string) {
-  const maskKey = `${provider}Masked` as 'tencentMasked' | 'volcengineMasked';
-  if ((ttsModel[maskKey] as Record<string, boolean>)[field]) {
-    (ttsModel[provider] as Record<string, string>)[field] = '';
-    (ttsModel[maskKey] as Record<string, boolean>)[field] = false;
-  }
-}
-
-async function handleSaveTts() {
-  if (!(await ensureVerified())) return;
-  ttsSaving.value = true;
-  try {
-    const payload: any = { provider: ttsModel.provider };
-
-    if (ttsModel.provider === 'tencent') {
-      payload.tencent = {};
-      if (ttsModel.tencentMasked.secretId) {
-        // 掩码 → 保留原值（不传）
-      } else {
-        payload.tencent.secretId = ttsModel.tencent.secretId;
-      }
-      if (ttsModel.tencentMasked.secretKey) { /* 不传 */ }
-      else { payload.tencent.secretKey = ttsModel.tencent.secretKey; }
-    }
-    if (ttsModel.provider === 'volcengine') {
-      payload.volcengine = {};
-      const fields = ['accessKey', 'secretKey', 'appId', 'cluster'] as const;
-      for (const f of fields) {
-        if (ttsModel.volcengineMasked[f]) { /* 掩码 → 不传 */ }
-        else { payload.volcengine[f] = ttsModel.volcengine[f]; }
-      }
-    }
-
-    const { data, error } = await fetchSaveTtsConfig(payload);
-    if (!error && data?.success) {
-      message.success(data.message || 'TTS 配置已保存');
-      await handleReloadTts();
-    }
-  } finally {
-    ttsSaving.value = false;
-  }
-}
-
-async function handleReloadTts() {
-  ttsReloading.value = true;
-  try {
-    const { data, error } = await fetchReloadTts();
-    if (!error && data?.success) {
-      message.success(`已切换到 ${data.provider.label || data.provider.provider}`);
-      await loadTtsConfig();
-    } else if (error) {
-      message.error('热重载失败，请重启服务');
-    }
-  } finally {
-    ttsReloading.value = false;
-  }
-}
-
-function ttsProviderDetail(key: TtsProvider): TtsProviderDetail | undefined {
-  return ttsConfig.value.providers.find(p => p.key === key);
-}
-
-const canViewTts = computed(() => hasAuth('system:settings:cloud:list'));
-const canUpdateTts = computed(() => hasAuth('system:settings:cloud:update'));
 
 async function loadConfigs() {
   loading.value = true;
@@ -1045,9 +911,7 @@ watch(activeTab, tab => {
   if (tab === 'ai' && canViewAi.value) {
     loadAiConfig();
   }
-  if (tab === 'tts' && canViewTts.value) {
-    loadTtsConfig();
-  }
+  
 });
 
 onMounted(() => {
@@ -1056,7 +920,7 @@ onMounted(() => {
   loadCloudStorageConfig();
   loadPayConfig();
   if (canViewAi.value) loadAiConfig();
-  if (canViewTts.value) loadTtsConfig();
+  
 });
 </script>
 
@@ -1077,8 +941,7 @@ onMounted(() => {
       <NTabPane name="cloud" :tab="$t('page.systemSettings.cloudStorage')" />
       <NTabPane name="pay" :tab="$t('page.systemSettings.payConfig')" />
       <NTabPane v-if="canViewAi" name="ai" tab="AI 大模型" />
-      <NTabPane v-if="canViewTts" name="tts" tab="听书朗读 TTS" />
-    </NTabs>
+      </NTabs>
 
     <div v-if="loading && activeTab !== 'log'" class="mt-24px">
       <NSkeleton v-for="i in 5" :key="i" text style="margin-bottom: 12px" />
@@ -1624,196 +1487,6 @@ onMounted(() => {
             status="403"
             title="无权限"
             description="当前账号无权配置 AI 大模型参数"
-          />
-        </NCard>
-      </NSpin>
-    </div>
-
-    <!-- TTS 听书朗读配置面板 -->
-    <div v-show="activeTab === 'tts'" class="mt-16px">
-      <NSpin :show="ttsLoading">
-        <div v-if="canViewTts" class="max-w-960px mx-auto space-y-20px">
-          <!-- 当前状态卡片 -->
-          <NCard :bordered="false" class="shadow-sm">
-            <template #header>
-              <div class="flex items-center gap-12px">
-                <span class="text-16px font-600">听书朗读 TTS 服务</span>
-                <NTag :type="ttsConfig.current.configured ? 'success' : 'error'" size="small">
-                  {{ ttsConfig.current.configured ? '✓ 已配置' : '✗ 缺少密钥' }}
-                </NTag>
-                <NTag v-if="ttsConfig.current.provider !== 'edge-tts'" type="warning" size="small">商用付费</NTag>
-                <NTag v-else type="info" size="small">免费</NTag>
-              </div>
-            </template>
-
-            <div class="mb-16px">
-              <NForm label-placement="left" label-width="140px" :show-feedback="false">
-                <NFormItem label="当前 Provider">
-                  <NSelect
-                    v-model:value="ttsModel.provider"
-                    class="w-full"
-                    :disabled="!canUpdateTts"
-                    :options="ttsProviderOptions"
-                  />
-                </NFormItem>
-              </NForm>
-              <NAlert type="info" :show-icon="true">
-                可用音色：{{ ttsConfig.current.voices?.join(' / ') || 'edge-tts 默认' }}
-              </NAlert>
-            </div>
-
-            <!-- Provider 卡片 -->
-            <NCard :bordered="true" class="shadow-sm">
-              <template #header>
-                <div class="flex items-center justify-between">
-                  <span>微软 Edge Read Aloud</span>
-                  <NTag v-if="ttsModel.provider === 'edge-tts'" type="success" size="small">← 当前使用</NTag>
-                </div>
-              </template>
-              <div class="text-13px text-#999 mb-12px">
-                免费方案，通过 WebSocket 连接 Microsoft Edge 浏览器内置的 Read Aloud 服务。
-                服务器需能访问 <code>edge.microsoft.com</code>。零密钥配置。
-              </div>
-            </NCard>
-
-            <NCard :bordered="true" class="shadow-sm">
-              <template #header>
-                <div class="flex items-center justify-between">
-                  <span>腾讯云语音合成</span>
-                  <NTag v-if="ttsModel.provider === 'tencent'" type="success" size="small">← 当前使用</NTag>
-                </div>
-              </template>
-
-              <div class="text-13px text-#999 mb-12px">
-                商用方案，¥0.1/千字符。需在 <a href="https://console.cloud.tencent.com/tts" target="_blank" class="text-blue-600">腾讯云控制台</a> 申请 SecretId/SecretKey。
-              </div>
-
-              <NForm label-placement="left" label-width="120px" :show-feedback="false">
-                <NFormItem label="SecretId">
-                  <NInput
-                    v-model:value="ttsModel.tencent.secretId"
-                    :disabled="!canUpdateTts || ttsModel.provider !== 'tencent'"
-                    @focus="onTtsFieldFocus('tencent', 'secretId')"
-                    clearable
-                  />
-                </NFormItem>
-                <NFormItem label="SecretKey">
-                  <NInput
-                    v-model:value="ttsModel.tencent.secretKey"
-                    type="password"
-                    show-password-on="click"
-                    :disabled="!canUpdateTts || ttsModel.provider !== 'tencent'"
-                    @focus="onTtsFieldFocus('tencent', 'secretKey')"
-                    clearable
-                  />
-                </NFormItem>
-              </NForm>
-            </NCard>
-
-            <NCard :bordered="true" class="shadow-sm">
-              <template #header>
-                <div class="flex items-center justify-between">
-                  <span>火山引擎 / 豆包 TTS</span>
-                  <NTag v-if="ttsModel.provider === 'volcengine'" type="success" size="small">← 当前使用</NTag>
-                </div>
-              </template>
-
-              <div class="text-13px text-#999 mb-12px">
-                商用方案，情感控制最强（接近喜马拉雅真人水平）。¥0.3-0.5/千字符。
-                需在 <a href="https://console.volcengine.com/speech/service/tts" target="_blank" class="text-blue-600">火山引擎控制台</a> 创建应用。
-              </div>
-
-              <NForm label-placement="left" label-width="130px" :show-feedback="false">
-                <NFormItem label="AccessKey">
-                  <NInput
-                    v-model:value="ttsModel.volcengine.accessKey"
-                    :disabled="!canUpdateTts || ttsModel.provider !== 'volcengine'"
-                    @focus="onTtsFieldFocus('volcengine', 'accessKey')"
-                    clearable
-                  />
-                </NFormItem>
-                <NFormItem label="SecretKey">
-                  <NInput
-                    v-model:value="ttsModel.volcengine.secretKey"
-                    type="password"
-                    show-password-on="click"
-                    :disabled="!canUpdateTts || ttsModel.provider !== 'volcengine'"
-                    @focus="onTtsFieldFocus('volcengine', 'secretKey')"
-                    clearable
-                  />
-                </NFormItem>
-                <NFormItem label="AppID">
-                  <NInput
-                    v-model:value="ttsModel.volcengine.appId"
-                    :disabled="!canUpdateTts || ttsModel.provider !== 'volcengine'"
-                    @focus="onTtsFieldFocus('volcengine', 'appId')"
-                    clearable
-                  />
-                </NFormItem>
-                <NFormItem label="Cluster">
-                  <NInput
-                    v-model:value="ttsModel.volcengine.cluster"
-                    :disabled="!canUpdateTts || ttsModel.provider !== 'volcengine'"
-                    @focus="onTtsFieldFocus('volcengine', 'cluster')"
-                    placeholder="volcano_tts_xxx 或 default"
-                    clearable
-                  />
-                </NFormItem>
-              </NForm>
-            </NCard>
-
-            <NCard :bordered="true" class="shadow-sm">
-              <template #header>
-                <div class="flex items-center justify-between">
-                  <span>开发 Mock（静音占位）</span>
-                  <NTag v-if="ttsModel.provider === 'mock'" type="warning" size="small">← 当前使用</NTag>
-                </div>
-              </template>
-              <div class="text-13px text-#999">仅用于前端调试，合成返回占位静音。</div>
-            </NCard>
-
-            <div class="flex justify-end gap-12px mt-16px">
-              <NButton
-                v-if="canUpdateTts"
-                type="primary"
-                :loading="ttsSaving"
-                @click="handleSaveTts"
-              >
-                保存配置并热重载
-              </NButton>
-              <NButton
-                v-if="canUpdateTts"
-                :loading="ttsReloading"
-                @click="handleReloadTts"
-              >
-                仅热重载
-              </NButton>
-            </div>
-          </NCard>
-
-          <!-- Provider 矩阵：一目了然看所有 provider 状态 -->
-          <NCard :bordered="false" class="shadow-sm">
-            <template #header>Provider 状态一览</template>
-            <NDataTable
-              :columns="[
-                { title: 'Provider', key: 'label' },
-                { title: '可用音色', key: 'voices', render: (row: TtsProviderDetail) => row.voices.join(', ') },
-                { title: '配置状态', key: 'configured', render: (row: TtsProviderDetail) => row.configured ? '✓' : '✗' },
-                { title: '当前使用', key: 'current', render: (row: TtsProviderDetail) => row.current ? '← 正在使用' : '' }
-              ]"
-              :data="ttsConfig.providers"
-              :row-key="(row: TtsProviderDetail) => row.key"
-              :bordered="false"
-              size="small"
-            />
-          </NCard>
-        </div>
-
-        <NCard v-else :bordered="false" class="shadow-sm">
-          <NResult
-            status="403"
-            title="无权限"
-            description="当前账号无权配置 TTS 服务参数"
           />
         </NCard>
       </NSpin>

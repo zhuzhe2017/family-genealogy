@@ -43,8 +43,6 @@ export enum Capability {
   Annotate = 'annotate',
   /** 拦截型：高清原页阅读 + 图文对照 */
   ReaderPro = 'reader_pro',
-  /** 拦截型：听书功能（TTS） */
-  TtsListen = 'tts_listen',
   /** 额度型：老族谱 OCR 录入（按页） */
   OcrImport = 'ocr_import',
   /** 拦截型：公共古籍全部内容访问 */

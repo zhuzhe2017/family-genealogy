@@ -12,8 +12,7 @@ const TOOLS = [
   { key: 'relation',    label: '亲属关系',     emoji: '🔗', color: '#e07a5f',    page: '/pages/relation-tool/relation-tool' },
   { key: 'ocr-import',  label: '手写录入',     emoji: '✍️', color: '#7b2cbf',    page: '/pages/ocr-import/ocr-import' },
   { key: 'migration',   label: '时空地图',     emoji: '🗺️', color: '#457b9d',    page: '/pages/migration-map/migration-map' },
-  { key: 'cultural',    label: '古籍快查',     emoji: '📖', color: '#457b9d',    page: '/pages/cultural-index/cultural-index' },
-  { key: 'tts',         label: '听书朗读',     emoji: '🎧', color: '#6a4c93',    page: '/pages/audio-player/audio-player' }
+  { key: 'cultural',    label: '古籍快查',     emoji: '📖', color: '#457b9d',    page: '/pages/cultural-index/cultural-index' }
 ];
 
 Page({
@@ -58,7 +57,7 @@ Page({
     if (!tool) return;
 
     // 需要登录态的入口先检查 familyId
-    const needFamily = ['relation', 'tts'];
+    const needFamily = ['relation'];
     if (needFamily.includes(key) && !this.data.familyId) {
       wx.showToast({ title: '请先绑定家族', icon: 'none' });
       return;

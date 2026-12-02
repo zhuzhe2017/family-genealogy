@@ -40,7 +40,6 @@ import { KinshipModule } from './kinship/kinship.module';
 import { CulturalDocumentModule } from './cultural-document/cultural-document.module';
 import { CulturalDictModule } from './cultural-dict/cultural-dict.module';
 import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
-import { TtsModule } from './tts/tts.module';
 import { OcrModule } from './ocr/ocr.module';
 import { TimelineMapModule } from './timeline-map/timeline-map.module';
 import { LlmModule } from './llm/llm.module';
@@ -98,7 +97,6 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     CulturalDocumentModule,
     CulturalDictModule,
     AiAssistantModule,
-    TtsModule,
     OcrModule,
     TimelineMapModule,
     LlmModule,
