@@ -3,7 +3,7 @@
  * 对应表：cultural_dictionary
  * 只读查询：小程序端文化工具箱入口
  */
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 export type DictCategory = 'zibei' | 'tanghao' | 'terminology' | 'suyuan';

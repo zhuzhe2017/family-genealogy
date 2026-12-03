@@ -47,7 +47,7 @@ App({
    * - 本地记录已展示版本，避免每次启动重复弹窗；服务端留存同意记录（含 IP/UA 审计）
    * - 与后端 ConsentService.currentVersion() 保持一致
    */
-  consentVersion: 'v1.0',
+  consentVersion: 'v1.1',
 
   checkPrivacyConsent() {
     // 同一生命周期内只检查一次,避免重复弹窗

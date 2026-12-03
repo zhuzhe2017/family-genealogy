@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "字辈查字",
+  "navigationBarBackgroundColor": "#8B1A1A",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F5F5F5"
+}

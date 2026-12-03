@@ -1,0 +1,173 @@
+<!--pages/bazi-input/bazi-input.wxml-->
+<view class="bazi-input">
+
+  <!-- 头部封面 -->
+  <view class="hero">
+    <view class="hero-bg"></view>
+    <view class="hero-content">
+      <view class="seal">命</view>
+      <view class="hero-title">命理运势</view>
+      <view class="hero-subtitle">知命不惧 · 顺势而为</view>
+    </view>
+  </view>
+
+  <!-- 生辰输入卡 -->
+  <view class="form-card">
+    <view class="card-title">
+      <text class="title-seal">生</text>
+      <text class="title-text">生辰信息</text>
+    </view>
+
+    <!-- 姓名 -->
+    <view class="form-row">
+      <text class="row-label">姓名</text>
+      <input
+        class="row-input"
+        placeholder="可选"
+        value="{{form.name}}"
+        bindinput="onNameInput"
+        maxlength="20"
+      />
+    </view>
+
+    <!-- 性别 -->
+    <view class="form-row">
+      <text class="row-label">性别</text>
+      <view class="gender-tabs">
+        <view
+          class="gender-tab {{form.gender === 1 ? 'active' : ''}}"
+          data-val="1"
+          bindtap="onGenderChange"
+        >男</view>
+        <view
+          class="gender-tab {{form.gender === 2 ? 'active' : ''}}"
+          data-val="2"
+          bindtap="onGenderChange"
+        >女</view>
+      </view>
+    </view>
+
+    <!-- 出生年月日（原生日期 picker） -->
+    <view class="section-hint">※ 请填写公历（阳历）日期</view>
+    <picker
+      mode="date"
+      value="{{form.year}}-{{form.month < 10 ? '0' + form.month : form.month}}-{{form.day < 10 ? '0' + form.day : form.day}}"
+      start="1900-01-01"
+      end="{{today}}"
+      bindchange="onDateChange"
+    >
+      <view class="date-picker-row">
+        <text class="row-label">出生</text>
+        <view class="date-display">
+          <text class="date-num">{{form.year}}</text>
+          <text class="date-unit">年</text>
+          <text class="date-num">{{form.month}}</text>
+          <text class="date-unit">月</text>
+          <text class="date-num">{{form.day}}</text>
+          <text class="date-unit">日</text>
+          <text class="cal-note">公历</text>
+        </view>
+        <text class="picker-btn-arrow">›</text>
+      </view>
+    </picker>
+
+    <!-- 时辰（原生 time picker） -->
+    <picker
+      mode="time"
+      value="{{form.hour < 10 ? '0' + form.hour : form.hour}}:{{form.minute < 10 ? '0' + form.minute : form.minute}}"
+      bindchange="onTimeChange"
+    >
+      <view class="date-picker-row">
+        <text class="row-label">时辰</text>
+        <view class="date-display">
+          <text class="date-num">{{form.hour < 10 ? '0' + form.hour : form.hour}}</text>
+          <text class="date-unit">时</text>
+          <text class="date-num">{{form.minute < 10 ? '0' + form.minute : form.minute}}</text>
+          <text class="date-unit">分</text>
+          <text class="tz-note">（24h）</text>
+        </view>
+        <text class="picker-btn-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- 出生地点 -->
+  <view class="form-card">
+    <view class="card-title">
+      <text class="title-seal">地</text>
+      <text class="title-text">出生地（真太阳时校正）</text>
+    </view>
+
+    <!-- 点击触发 picker-view 弹层 -->
+    <view class="city-picker-row" bindtap="onOpenCityPicker">
+      <text class="row-label">选择城市</text>
+      <view class="picker-btn">
+        <text class="picker-btn-text">{{selectedCityName || '请选择'}}</text>
+        <text class="picker-btn-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="form-row">
+      <text class="row-label">经度</text>
+      <input
+        class="row-input"
+        type="digit"
+        placeholder="默认 120（北京时间标准）"
+        value="{{form.longitude}}"
+        bindinput="onLongitudeInput"
+      />
+      <text class="row-unit">°E</text>
+    </view>
+    <view class="tip">※ 经度每差 1°，真太阳时相差 4 分钟。海外城市经度可能为负值。</view>
+  </view>
+
+  <!-- ============ 城市选择弹层（picker-view） ============ -->
+  <view class="city-modal-mask {{showCityPicker ? 'show' : ''}}" bindtap="onCloseCityPicker"></view>
+  <view class="city-modal {{showCityPicker ? 'show' : ''}}">
+    <view class="modal-header">
+      <view class="modal-cancel" bindtap="onCloseCityPicker">取消</view>
+      <view class="modal-title">选择出生地</view>
+      <view class="modal-confirm" bindtap="onConfirmCity">确定</view>
+    </view>
+    <picker-view
+      class="city-picker-view"
+      indicator-style="height: 80rpx;"
+      mask-style="background: linear-gradient(180deg, rgba(26,15,10,0.9) 0%, rgba(26,15,10,0.3) 20%, rgba(26,15,10,0.3) 80%, rgba(26,15,10,0.9) 100%);"
+      value="{{cityValue}}"
+      bindchange="onCityChange"
+    >
+      <picker-view-column>
+        <view
+          wx:for="{{locationPresets}}"
+          wx:for-item="prov"
+          wx:key="group"
+          class="picker-item {{cityValue[0] === index ? 'active' : ''}}"
+        >{{prov.group}}</view>
+      </picker-view-column>
+      <picker-view-column>
+        <block wx:for="{{locationPresets}}" wx:for-item="prov" wx:for-index="pi" wx:key="group">
+          <block wx:if="{{pi === cityValue[0]}}">
+            <view
+              wx:for="{{prov.cities}}"
+              wx:for-item="city"
+              wx:key="name"
+              class="picker-item {{cityValue[1] === index ? 'active' : ''}}"
+            >{{city.name}}</view>
+          </block>
+        </block>
+      </picker-view-column>
+    </picker-view>
+  </view>
+
+  <!-- 推算按钮 -->
+  <view class="action-area">
+    <view class="submit-btn {{loading ? 'disabled' : ''}}" bindtap="startCalc">
+      <text wx:if="{{loading}}">推演中...</text>
+      <text wx:else>✨ 开始推算</text>
+    </view>
+    <view class="disclaimer">
+      命理推算基于传统五行学说与干支历法，仅供个人了解自我性格与参考方向，请勿过度迷信。
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,242 @@
+/* pages/generation/generation.wxss */
+
+page { background: #F5F5F5; }
+.gen-wrap { min-height: 100vh; padding-bottom: 120rpx; }
+
+/* 统计条 */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #8B1A1A 0%, #A52A2A 100%);
+  padding: 28rpx 0;
+  gap: 12rpx;
+  color: #fff;
+}
+.stat-emoji { font-size: 36rpx; }
+.stat-text {
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+  opacity: 0.9;
+}
+.stat-num {
+  font-size: 34rpx;
+  font-weight: 700;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+/* 搜索 */
+.search-row {
+  padding: 20rpx 28rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #F8F8F8;
+  border: 1rpx solid #E8E8E8;
+  border-radius: 40rpx;
+  padding: 14rpx 24rpx;
+  gap: 12rpx;
+}
+.search-ic { font-size: 28rpx; color: #8B1A1A; }
+.search-input { flex: 1; font-size: 28rpx; color: #333; }
+.clear-ic { color: #999; font-size: 24rpx; }
+
+/* 快捷姓氏 */
+.quick-row {
+  padding: 16rpx 28rpx;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.quick-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-right: 4rpx;
+}
+.quick-chip {
+  font-size: 24rpx;
+  padding: 6rpx 20rpx;
+  background: #FFF5F5;
+  color: #8B1A1A;
+  border-radius: 24rpx;
+  border: 1rpx solid #F0D0D0;
+}
+.quick-chip:active {
+  background: #8B1A1A;
+  color: #fff;
+}
+
+/* 空态 */
+.empty {
+  text-align: center;
+  padding: 160rpx 80rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+.empty-emoji { font-size: 80rpx; }
+.empty-text { font-size: 30rpx; color: #333; letter-spacing: 2rpx; }
+.empty-hint { font-size: 24rpx; color: #999; }
+
+/* 列表 */
+.gen-list { padding: 16rpx 20rpx; }
+.gen-card {
+  background: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+  overflow: hidden;
+  border: 1rpx solid #EAEAEA;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+/* 卡片头部 */
+.gen-head {
+  padding: 24rpx 28rpx 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gen-title { display: flex; align-items: baseline; gap: 8rpx; }
+.gen-surname {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #8B1A1A;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  letter-spacing: 2rpx;
+}
+.gen-founder {
+  font-size: 26rpx;
+  color: #888;
+}
+
+/* 箭头 */
+.item-arrow {
+  font-size: 36rpx;
+  color: #8B1A1A;
+  transition: transform 0.2s;
+  transform: rotate(90deg);
+}
+.item-arrow.open { transform: rotate(-90deg); }
+
+/* 字辈序列 */
+.gen-seq {
+  padding: 8rpx 28rpx 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.gen-char {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #FAFAFA;
+  border: 1rpx solid #E8E8E8;
+  border-radius: 8rpx;
+  padding: 6rpx 14rpx;
+  min-width: 60rpx;
+  transition: transform 0.15s;
+}
+.gen-char:active {
+  transform: scale(1.1);
+  background: rgba(139, 26, 26, 0.08);
+}
+.gen-num {
+  font-size: 18rpx;
+  color: #999;
+  line-height: 1;
+}
+.gen-text {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  line-height: 1.2;
+  margin-top: 4rpx;
+}
+
+/* 展开详情 */
+.gen-detail {
+  padding: 16rpx 28rpx 24rpx;
+  border-top: 1rpx dashed #E8E8E8;
+}
+.gen-regions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+}
+.regions-label {
+  font-size: 24rpx;
+  color: #999;
+}
+.region-chip {
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  background: #F0F7FF;
+  color: #4A90D9;
+  border-radius: 20rpx;
+  border: 1rpx solid #D0E4F7;
+}
+.gen-actions {
+  display: flex;
+  gap: 16rpx;
+}
+.action-btn {
+  flex: 1;
+  text-align: center;
+  font-size: 26rpx;
+  padding: 14rpx 0;
+  background: #F8F8F8;
+  border-radius: 10rpx;
+  color: #333;
+}
+.action-btn:active { background: #E8E8E8; }
+
+/* 初始加载 */
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 160rpx 0;
+  gap: 24rpx;
+}
+.loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid #E8E8E8;
+  border-top-color: #8B1A1A;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 无字辈 */
+.no-gen {
+  padding: 16rpx 28rpx 24rpx;
+  font-size: 24rpx;
+  color: #999;
+  font-style: italic;
+}
+
+/* 加载 */
+.loading-tip, .end-tip {
+  text-align: center;
+  padding: 32rpx 0;
+  font-size: 24rpx;
+  color: #999;
+}

@@ -1,0 +1,242 @@
+/* pages/compass/compass.wxss */
+.compass-page {
+  min-height: 100vh;
+  background: #1a1f1a;
+  padding: 40rpx 30rpx 60rpx;
+  color: #e8d5a8;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  box-sizing: border-box;
+}
+
+/* ============ 罗盘主体 ============ */
+.compass-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40rpx;
+}
+.compass-outer {
+  position: relative;
+  width: 560rpx;
+  height: 560rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #3d4a3a 0%, #2a3328 100%);
+  box-shadow:
+    0 0 0 6rpx #d4a853,
+    0 0 0 10rpx #1a1f1a,
+    0 10rpx 40rpx rgba(0, 0, 0, 0.6),
+    inset 0 0 60rpx rgba(0, 0, 0, 0.4);
+}
+.compass-canvas {
+  width: 560rpx;
+  height: 560rpx;
+  border-radius: 50%;
+}
+.compass-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+.compass-pointer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6rpx;
+  height: 440rpx;
+  transition: transform 0.08s linear;
+}
+.pointer-core {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 24rpx;
+  height: 24rpx;
+  background: #c0392b;
+  border-radius: 50%;
+  border: 2rpx solid #d4a853;
+  box-shadow: 0 0 12rpx rgba(192, 57, 43, 0.8);
+  z-index: 3;
+}
+.pointer-north {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 14rpx solid transparent;
+  border-right: 14rpx solid transparent;
+  border-bottom: 200rpx solid #c0392b;
+  filter: drop-shadow(0 0 6rpx rgba(192, 57, 43, 0.5));
+}
+.pointer-south {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 14rpx solid transparent;
+  border-right: 14rpx solid transparent;
+  border-top: 200rpx solid #8b2a1f;
+  opacity: 0.7;
+}
+
+/* ============ 模拟模式 Banner ============ */
+.mock-banner {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: linear-gradient(145deg, #5a4a2a 0%, #3d4a2a 100%);
+  border: 1rpx solid rgba(212, 168, 83, 0.5);
+  border-radius: 12rpx;
+  padding: 18rpx 24rpx;
+  margin-bottom: 28rpx;
+}
+.mock-icon { font-size: 32rpx; }
+.mock-text {
+  flex: 1;
+  font-size: 24rpx;
+  color: #f5e6c8;
+}
+.mock-close {
+  font-size: 36rpx;
+  color: #d4a853;
+  padding: 0 10rpx;
+  line-height: 1;
+}
+
+/* ============ 方位信息 ============ */
+.info-panel {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1rpx solid rgba(212, 168, 83, 0.3);
+  border-radius: 16rpx;
+  padding: 30rpx 36rpx;
+  margin-bottom: 32rpx;
+}
+.info-row {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 16rpx;
+}
+.info-row:last-child { margin-bottom: 0; }
+.info-label {
+  font-size: 24rpx;
+  color: rgba(212, 168, 83, 0.5);
+  width: 120rpx;
+  letter-spacing: 2rpx;
+}
+.info-value {
+  flex: 1;
+  font-size: 32rpx;
+  color: #f5e6c8;
+  font-weight: 500;
+}
+.info-value.degree {
+  font-family: 'Courier New', monospace;
+  font-size: 52rpx;
+  color: #c0392b;
+  text-shadow: 0 0 12rpx rgba(192, 57, 43, 0.6);
+}
+.info-unit {
+  font-size: 28rpx;
+  color: rgba(212, 168, 83, 0.6);
+  margin-left: 8rpx;
+}
+.info-value.mountain {
+  font-size: 40rpx;
+  color: #d4a853;
+  letter-spacing: 4rpx;
+  text-shadow: 0 0 8rpx rgba(212, 168, 83, 0.4);
+}
+.info-value.coord {
+  font-size: 26rpx;
+  font-family: 'Courier New', monospace;
+  color: rgba(245, 230, 200, 0.75);
+}
+
+/* ============ 操作按钮 ============ */
+.action-row {
+  display: flex;
+  gap: 24rpx;
+  margin-bottom: 32rpx;
+}
+.btn {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  border-radius: 14rpx;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  font-size: 30rpx;
+  font-weight: 500;
+  letter-spacing: 4rpx;
+  transition: transform 0.1s;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* 主按钮：.btn.seal —— 完全复用 bazi-result 分享命盘 */
+.btn.start, .btn.locate {
+  background: linear-gradient(145deg, #c0392b 0%, #8b2a1f 100%);
+  border: 1rpx solid rgba(245, 230, 200, 0.25);
+  color: #f5e6c8;
+  box-shadow:
+    0 6rpx 24rpx rgba(192, 57, 43, 0.45),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1rpx 0 rgba(0, 0, 0, 0.25);
+}
+.btn.start .btn-icon, .btn.locate .btn-icon {
+  color: #f5e6c8;
+  text-shadow: 0 0 8rpx rgba(245, 230, 200, 0.3);
+}
+/* 深一号朱砂：复用 .btn.seal.secondary（对应"重新推算"的暗朱砂） */
+.btn.stop {
+  background: linear-gradient(145deg, #8b2a1f 0%, #5c1a12 100%);
+  border: 1rpx solid rgba(245, 230, 200, 0.18);
+  color: #f5e6c8;
+  box-shadow:
+    0 4rpx 16rpx rgba(92, 26, 18, 0.4),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1rpx 0 rgba(0, 0, 0, 0.3);
+}
+/* 幽灵按钮：复用 .btn.ghost */
+.btn.calib {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1rpx solid rgba(245, 230, 200, 0.3);
+  color: rgba(245, 230, 200, 0.85);
+  box-shadow: inset 0 1rpx 0 rgba(245, 230, 200, 0.08);
+}
+.btn.start::after, .btn.locate::after { display: none; }
+.btn:active { transform: scale(0.96); }
+.btn-icon {
+  font-size: 30rpx;
+  line-height: 1;
+}
+
+/* ============ 使用说明 ============ */
+.hint-card {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1rpx solid rgba(212, 168, 83, 0.2);
+  border-radius: 12rpx;
+  padding: 24rpx 28rpx;
+}
+.hint-title {
+  font-size: 26rpx;
+  color: #d4a853;
+  margin-bottom: 12rpx;
+  letter-spacing: 2rpx;
+}
+.hint-text {
+  font-size: 24rpx;
+  color: rgba(232, 213, 168, 0.65);
+  line-height: 1.8;
+}
+.hl { color: #c0392b; font-weight: 500; }
+.hint-sub {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed rgba(212, 168, 83, 0.25);
+  font-size: 22rpx;
+  color: #d4a853;
+  line-height: 1.7;
+}

@@ -1,0 +1,167 @@
+<!--pages/bazi-result/bazi-result.wxml-->
+<view class="bazi-result" wx:if="{{result}}">
+
+  <!-- ============ 命主信息 ============ -->
+  <view class="mingzhu-section">
+    <view class="mingzhu-card">
+      <view class="mz-seal">命</view>
+      <view class="mz-info">
+        <view class="mz-name">{{input.name || '命主'}} · {{input.gender === 1 ? '男' : '女'}}</view>
+        <view class="mz-date">{{formattedDate}}</view>
+        <view class="mz-time">{{result.input.hour}}时{{result.input.minute}}分 · 真太阳时 {{result.input.trueSolarHour}}时{{result.input.trueSolarMinute}}分</view>
+        <view class="mz-note">本排盘依据公历（阳历）生辰 · 真太阳时校正</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 四柱八字 ============ -->
+  <view class="section">
+    <view class="sec-title"><text class="seal">盘</text><text>四柱八字</text></view>
+    <view class="bazi-grid">
+      <view
+        wx:for="{{result.columns}}"
+        wx:key="label"
+        class="pillar {{index === 2 ? 'day-pillar' : ''}}"
+      >
+        <view class="pillar-label">{{item.label}}</view>
+        <view class="pillar-ganz">
+          <text class="g">{{item.gan}}</text>
+          <text class="z">{{item.zhi}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 日主 -->
+    <view class="day-master">
+      <view class="dm-label">日主</view>
+      <view class="dm-gan">
+        <text class="dm-char">{{result.dayMaster.gan}}</text>
+        <text class="dm-wx" style="color: {{wuxingColor[result.dayMaster.wuXing]}}">{{result.dayMaster.wuXing}}{{result.dayMaster.isYang ? '阳' : '阴'}}</text>
+      </view>
+      <view class="dm-note">{{result.xiJi.isWang ? '身旺' : '身弱'}}</view>
+    </view>
+  </view>
+
+  <!-- ============ 五行量化 ============ -->
+  <view class="section">
+    <view class="sec-title"><text class="seal">五</text><text>五行量化</text></view>
+    <view class="wuxing-bars">
+      <view
+        wx:for="{{['木','火','土','金','水']}}"
+        wx:key="*this"
+        class="wx-row"
+      >
+        <text class="wx-name" style="color: {{wuxingColor[item]}}">{{item}}</text>
+        <view class="wx-bar-bg">
+          <view
+            class="wx-bar-fill"
+            style="width: {{result.wuXing[item].percent}}%; background: {{wuxingColor[item]}};"
+          ></view>
+        </view>
+        <text class="wx-percent">{{result.wuXing[item].percent}}%</text>
+        <view class="wx-detail">
+          <text class="wx-y">阳{{result.wuXing[item].yang}}</text>
+          <text class="wx-x">阴{{result.wuXing[item].yin}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 十神统计 ============ -->
+  <view class="section">
+    <view class="sec-title"><text class="seal">神</text><text>十神格局</text></view>
+    <view class="shi-shen">
+      <view
+        wx:for="{{result.shiShen.wuDaLei}}"
+        wx:for-item="pct"
+        wx:for-index="name"
+        wx:key="name"
+        class="ss-item"
+      >
+        <view class="ss-label">{{name}}</view>
+        <view class="ss-bar-bg">
+          <view
+            class="ss-bar-fill"
+            style="width: {{pct}}%;"
+          ></view>
+        </view>
+        <view class="ss-pct">{{pct}}%</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 喜忌用神 ============ -->
+  <view class="section">
+    <view class="sec-title"><text class="seal">忌</text><text>喜忌用神</text></view>
+    <view class="xiji-card {{result.xiJi.isWang ? 'strong' : 'weak'}}">
+      <view class="xiji-badge">{{result.xiJi.isWang ? '身旺 · 喜克泄耗' : '身弱 · 喜生扶'}}</view>
+      <view class="xiji-desc">{{result.xiJi.desc}}</view>
+      <view class="xiji-rows">
+        <view class="xiji-row good">
+          <text class="xiji-tag">喜用</text>
+          <text class="xiji-val">{{result.xiJi.useful}}</text>
+        </view>
+        <view class="xiji-row bad">
+          <text class="xiji-tag">忌见</text>
+          <text class="xiji-val">{{result.xiJi.bad}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 大运 ============ -->
+  <view class="section">
+    <view class="sec-title"><text class="seal">运</text><text>大运 {{result.daYun.shun ? '顺排' : '逆排'}} · {{result.daYun.qiYun}}岁起运</text></view>
+    <view class="dayun-list">
+      <view
+        wx:for="{{result.daYun.list}}"
+        wx:key="index"
+        class="dy-item"
+      >
+        <view class="dy-age">{{item.ageStart}}-{{item.ageEnd}}</view>
+        <view class="dy-ganz">
+          <text class="dy-g">{{item.gan}}</text>
+          <text class="dy-z">{{item.zhi}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 运势解读 ============ -->
+  <view class="section">
+    <view class="sec-title"><text class="seal">解</text><text>运势解读</text></view>
+    <view class="fortune-list">
+      <view
+        wx:for="{{fortune}}"
+        wx:key="title"
+        class="fortune-item type-{{item.type}}"
+      >
+        <view class="ft-title">{{item.title}}</view>
+        <view class="ft-content">{{item.content}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 底部操作 ============ -->
+  <view class="footer-wrap">
+    <view class="footer-divider">
+      <view class="divider-line"></view>
+      <text class="divider-dot">❖</text>
+      <view class="divider-line"></view>
+    </view>
+    <view class="footer-actions">
+      <button class="btn seal secondary" bindtap="onNewCalc">
+        <text class="btn-icon">↺</text>
+        <text class="btn-text">重新推算</text>
+      </button>
+      <button class="btn seal" open-type="share">
+        <text class="btn-icon">✦</text>
+        <text class="btn-text">分享命盘</text>
+      </button>
+    </view>
+    <view class="footer-note">
+      ※ 命理推算基于传统干支历法与五行学说，仅供个人了解参考，不构成决策依据。
+    </view>
+  </view>
+
+</view>

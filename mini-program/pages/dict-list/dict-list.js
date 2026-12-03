@@ -1,8 +1,8 @@
 /**
- * 字典列表页（字辈/堂号/术语 通用）
+ * 字典列表页（字辈/堂号 通用）
  *
  * 跳转契约：
- *   category  必填   zibei | tanghao | terminology | suyuan
+ *   category  必填   zibei | tanghao | suyuan
  *   title     可选   页面标题（不传则用 category 映射）
  *
  * zibei 数据源：generation_table（按姓氏+始祖管理完整字辈序列）
@@ -13,7 +13,6 @@ const api = require('../../utils/api.js');
 const CATEGORY_LABEL = {
   zibei:       '字辈查字',
   tanghao:     '堂号辞典',
-  terminology: '家谱术语',
   suyuan:      '姓氏溯源'
 };
 

@@ -21,8 +21,8 @@
         </view>
         <view class="card-body">
           <view class="card-label">{{item.label}}</view>
-          <view wx:if="{{item.category}}" class="card-stat">
-            共 {{stats[item.category] || 0}} 条
+          <view wx:if="{{item.category || item.statKey}}" class="card-stat">
+            共 {{stats[item.category || item.statKey] || 0}} 条
           </view>
           <view wx:else class="card-hint">点击进入</view>
         </view>

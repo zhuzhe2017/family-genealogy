@@ -177,6 +177,15 @@ export const generatedRoutes: GeneratedRoute[] = [
         }
       },
       {
+        name: 'mini-program_cultural-dict',
+        path: '/mini-program/cultural-dict',
+        component: 'view.mini-program_cultural-dict',
+        meta: {
+          title: 'mini-program_cultural-dict',
+          i18nKey: 'route.mini-program_cultural-dict'
+        }
+      },
+      {
         name: 'mini-program_history-events',
         path: '/mini-program/history-events',
         component: 'view.mini-program_history-events',

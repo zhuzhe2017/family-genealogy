@@ -1,0 +1,115 @@
+<!--pages/generation/generation.wxml-->
+<view class="gen-wrap">
+
+  <!-- 统计条 -->
+  <view wx:if="{{stats}}" class="stats-bar">
+    <text class="stat-emoji">🏮</text>
+    <text class="stat-text">共 <text class="stat-num">{{stats.count || 0}}</text> 张字辈表</text>
+  </view>
+
+  <!-- 搜索框 -->
+  <view class="search-row">
+    <view class="search-box">
+      <text class="search-ic">🔍</text>
+      <input
+        class="search-input"
+        placeholder="输入姓氏（如：李、王）或字辈字"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        confirm-type="search"
+      />
+      <text wx:if="{{keyword}}" class="clear-ic" bindtap="onClearKeyword">✕</text>
+    </view>
+  </view>
+
+  <!-- 快捷姓氏 -->
+  <view class="quick-row">
+    <text class="quick-label">常见姓氏：</text>
+    <text
+      wx:for="{{['王','李','张','刘','陈','杨','黄','赵','周','吴']}}"
+      wx:key="*this"
+      class="quick-chip"
+      data-surname="{{item}}"
+      bindtap="onQuickSurname"
+    >{{item}}</text>
+  </view>
+
+  <!-- 空态 -->
+  <view wx:if="{{!loading && empty}}" class="empty">
+    <text class="empty-emoji">🏮</text>
+    <text class="empty-text">暂无该姓氏字辈</text>
+    <text class="empty-hint">试试常见姓氏：王、李、张、刘、陈</text>
+  </view>
+
+  <!-- 初始加载 -->
+  <view wx:elif="{{loading && list.length === 0}}" class="loading-wrap">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载字辈表中...</text>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:else class="gen-list">
+    <view
+      wx:for="{{list}}"
+      wx:key="id"
+      class="gen-card"
+      data-idx="{{idx}}"
+      bindtap="onToggleItem"
+    >
+      <!-- 头部 -->
+      <view class="gen-head">
+        <view class="gen-title">
+          <text class="gen-surname">{{item.surname}}</text>
+          <text wx:if="{{item.founder}}" class="gen-founder">· {{item.founder}}</text>
+        </view>
+        <view class="item-arrow {{item.expanded ? 'open' : ''}}">›</view>
+      </view>
+
+      <!-- 字辈序列 -->
+      <view wx:if="{{item.generation_sequence && item.generation_sequence.length > 0}}" class="gen-seq">
+        <view
+          wx:for="{{item.generation_sequence}}"
+          wx:for-item="ch"
+          wx:for-index="gi"
+          wx:key="gi"
+          class="gen-char"
+          data-char="{{ch}}"
+          catchtap="onOpenCharCultural"
+        >
+          <text class="gen-num">{{gi + 1}}</text>
+          <text class="gen-text">{{ch}}</text>
+        </view>
+      </view>
+
+      <!-- 无字辈提示 -->
+      <view wx:else class="no-gen">该支系暂无字辈记录</view>
+
+      <!-- 展开详情 -->
+      <view wx:if="{{item.expanded}}" class="gen-detail">
+        <view wx:if="{{item.common_regions && item.common_regions.length > 0}}" class="gen-regions">
+          <text class="regions-label">分布地区：</text>
+          <text
+            wx:for="{{item.common_regions}}"
+            wx:for-item="r"
+            wx:key="*this"
+            class="region-chip"
+          >{{r}}</text>
+        </view>
+        <view class="gen-actions">
+          <view
+            class="action-btn"
+            data-seq="{{item.generation_sequence}}"
+            catchtap="onCopySeq"
+          >📋 复制字辈</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载中 -->
+    <view wx:if="{{loading && list.length > 0}}" class="loading-tip">加载中...</view>
+    <!-- 到底 -->
+    <view wx:elif="{{!hasMore && list.length > 0}}" class="end-tip">—— 已到全部 ——</view>
+  </view>
+
+</view>

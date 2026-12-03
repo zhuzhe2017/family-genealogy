@@ -57,7 +57,10 @@
     "pages/dict-list/dict-list",
     "pages/generation/generation",
     "pages/ocr-import/ocr-import",
-    "pages/migration-map/migration-map"
+    "pages/migration-map/migration-map",
+    "pages/bazi-input/bazi-input",
+    "pages/bazi-result/bazi-result",
+    "pages/compass/compass"
   ],
   "entryPagePath": "pages/index/index",
   "window": {

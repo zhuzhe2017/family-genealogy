@@ -1,0 +1,85 @@
+<!--pages/compass/compass.wxml-->
+<view class="compass-page">
+
+  <!-- ============ 罗盘主体 ============ -->
+  <view class="compass-wrap">
+    <view class="compass-outer">
+      <canvas
+        type="2d"
+        id="compassCanvas"
+        class="compass-canvas"
+        disable-scroll="true"
+        bindtouchstart="onTouchStart"
+        bindtouchmove="onTouchMove"
+        bindtouchend="onTouchEnd"
+      ></canvas>
+      <!-- 中心叠加层：指针 + 方位字 -->
+      <!-- 地盘(Canvas)固定不动，指针根据 smoothAngle 旋转 -->
+      <view class="compass-overlay">
+        <view class="compass-pointer" style="transform: translate(-50%, -50%) rotate({{smoothAngle}}deg);">
+          <view class="pointer-north"></view>
+          <view class="pointer-core"></view>
+          <view class="pointer-south"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 模拟模式提示 ============ -->
+  <view wx:if="{{mockMode}}" class="mock-banner">
+    <text class="mock-icon">✋</text>
+    <text class="mock-text">手动模拟模式 — 左右拖动罗盘圆盘调节方向</text>
+    <text class="mock-close" bindtap="stopMock">×</text>
+  </view>
+
+  <!-- ============ 方位信息 ============ -->
+  <view class="info-panel">
+    <view class="info-row">
+      <text class="info-label">当前朝向</text>
+      <text class="info-value degree">{{directionText}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">二四山</text>
+      <text class="info-value mountain">{{currentMountain}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">八方位</text>
+      <text class="info-value">{{baguaDir}}</text>
+    </view>
+    <view class="info-row" wx:if="{{lat}}">
+      <text class="info-label">地理位置</text>
+      <text class="info-value coord">北纬 {{lat}}° · 东经 {{lng}}°</text>
+    </view>
+  </view>
+
+  <!-- ============ 操作按钮 ============ -->
+  <view class="action-row">
+    <button
+      class="btn {{running ? 'stop' : 'start'}}"
+      bindtap="toggleCompass"
+    >
+      <text class="btn-icon">{{running ? '⏸' : '▶'}}</text>
+      <text class="btn-text">{{running ? (mockMode ? '退出模拟' : '停止') : '启动罗盘'}}</text>
+    </button>
+    <button class="btn locate" bindtap="getLocation">
+      <text class="btn-icon">📍</text>
+      <text class="btn-text">{{lat ? '刷新定位' : '获取位置'}}</text>
+    </button>
+    <button class="btn calib" bindtap="calibrate">
+      <text class="btn-icon">⟳</text>
+      <text class="btn-text">校准</text>
+    </button>
+  </view>
+
+  <!-- ============ 方位说明 ============ -->
+  <view class="hint-card">
+    <view class="hint-title">📜 罗盘使用说明</view>
+    <view class="hint-text">
+      罗盘基于手机方向传感器实时测算，二四山为传统风水方位体系。<text class="hl">请平持手机并远离金属物品</text>，确保测量精度。磁针红色端始终指向地磁北极。
+    </view>
+    <view wx:if="{{isDevtools}}" class="hint-sub">
+      ⚠️ 开发者工具模拟器不支持方向传感器，请使用真机调试，或手动拖动圆盘体验。
+    </view>
+  </view>
+
+</view>

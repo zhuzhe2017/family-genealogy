@@ -640,7 +640,6 @@ const aiAssistant = {
  * 全部公开端点，无需登录
  * - zibei      字辈
  * - tanghao    堂号
- * - terminology 家谱术语
  * - suyuan     姓氏溯源
  */
 const culturalDict = {

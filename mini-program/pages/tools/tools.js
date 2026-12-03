@@ -1,14 +1,15 @@
 /**
  * 文化工具箱主页
- * 入口卡片网格：字辈 / 堂号 / 家谱术语 / 手写录入 / 时空地图 / 古籍快查
+ * 入口卡片网格：字辈 / 命理 / 罗盘 / 堂号 / 手写录入 / 时空地图 / 古籍快查
  */
 const api = require('../../utils/api.js');
 
 // 工具箱入口配置（图标 + 跳转 + 颜色）
 const TOOLS = [
-  { key: 'zibei',       label: '字辈查字',     emoji: '🔤', color: '#8B1A1A',    category: 'zibei' },
+  { key: 'zibei',       label: '字辈查字',     emoji: '🔤', color: '#8B1A1A',    page: '/pages/generation/generation', statKey: 'zibei' },
+  { key: 'bazi',        label: '命理运势',     emoji: '☯️', color: '#2c1810',    page: '/pages/bazi-input/bazi-input' },
+  { key: 'compass',     label: '电子罗盘',     emoji: '🧭', color: '#3d4a3a',    page: '/pages/compass/compass' },
   { key: 'tanghao',     label: '堂号辞典',     emoji: '🏛️', color: '#2d6a4f',    category: 'tanghao' },
-  { key: 'terminology', label: '家谱术语',     emoji: '📜', color: '#5a4a3a',    category: 'terminology' },
   { key: 'ocr-import',  label: '手写录入',     emoji: '✍️', color: '#7b2cbf',    page: '/pages/ocr-import/ocr-import' },
   { key: 'migration',   label: '时空地图',     emoji: '🗺️', color: '#457b9d',    page: '/pages/migration-map/migration-map' },
   { key: 'cultural',    label: '古籍快查',     emoji: '📖', color: '#457b9d',    page: '/pages/cultural-index/cultural-index' }
@@ -18,7 +19,7 @@ Page({
   data: {
     familyId: null,
     tools: TOOLS,
-    stats: {},          // { zibei: 10, tanghao: 10, terminology: 20 }
+    stats: {},          // { zibei, tanghao } 等字典分类条数
     loading: true
   },
 
