@@ -30,7 +30,7 @@ export class CulturalDictAdminController {
     return this.adminService.getList({
       page: Number(page),
       pageSize: Number(pageSize),
-      category: category !== undefined && category !== '' ? category : undefined,
+      category: category,
       keyword: keyword !== undefined && keyword !== '' ? keyword : undefined,
       status: status !== undefined && status !== '' ? Number(status) : undefined
     });
@@ -40,14 +40,14 @@ export class CulturalDictAdminController {
   @Permissions('system:cultural-dict:manage')
   @Post()
   create(@Body() body: DictUpsertData, @Req() req: AuthenticatedRequest) {
-    return this.adminService.create(body || '', String(req.user?.id || ''));
+    return this.adminService.create(body || {}, String(req.user?.id || ''));
   }
 
   /** 编辑 */
   @Permissions('system:cultural-dict:manage')
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: DictUpsertData) {
-    return this.adminService.update(Number(id), body || {});
+  update(@Param('id') id: string, @Body() body: DictUpsertData, @Req() req: AuthenticatedRequest) {
+    return this.adminService.update(Number(id), body || {}, String(req.user?.id || ''));
   }
 
   /** 删除 */
