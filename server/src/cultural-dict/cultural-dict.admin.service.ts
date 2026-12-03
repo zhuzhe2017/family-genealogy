@@ -92,6 +92,21 @@ export class CulturalDictAdminService {
     const clean = this.validate(data);
     const tagsStr = this.serializeTags(clean.tags);
 
+    // 查重：同分类 + 同词条关键字 + 同姓氏（空姓氏也视为同一个）
+    const surnameCheck = clean.surname || '';
+    const [dup] = await this.dataSource.query<{ id: number }[]>(
+      `SELECT \`id\` FROM \`cultural_dictionary\`
+       WHERE \`category\` = ? AND \`dict_key\` = ? AND (\`surname\` = ? OR (\`surname\` = '' AND ? = ''))
+       LIMIT 1`,
+      [clean.category, clean.dict_key, surnameCheck, surnameCheck]
+    );
+    if (dup) {
+      throw new HttpException(
+        `该词条已存在（分类：${clean.category}，关键字：${clean.dict_key}${clean.surname ? `，姓氏：${clean.surname}` : ''}）`,
+        HttpStatus.CONFLICT
+      );
+    }
+
     await this.dataSource.query(
       `INSERT INTO \`cultural_dictionary\`
        (\`category\`, \`dict_key\`, \`surname\`, \`content\`, \`source\`, \`tags\`, \`sort_order\`, \`status\`, \`create_by\`)

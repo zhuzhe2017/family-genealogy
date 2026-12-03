@@ -124,7 +124,7 @@ Page({
     if (this.data.keyword) params.keyword = this.data.keyword;
 
     return api.culturalDict.getList(params).then(res => {
-      const data = res.data || { list: [], total: 0 };
+      const data = res.data || res || { list: [], total: 0 };
       const newList = reset ? data.list : this.data.list.concat(data.list);
       const hasMore = newList.length < data.total;
 

@@ -32,7 +32,7 @@ Page({
   loadStats: function () {
     this.setData({ loading: true });
     const dictPromise = api.culturalDict.getStats().then(res => {
-      const list = res.data || [];
+      const list = res.data || res || [];
       const stats = {};
       list.forEach(s => { stats[s.category] = s.count; });
       return stats;
