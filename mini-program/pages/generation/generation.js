@@ -80,7 +80,9 @@ Page({
 
     return api.generationTable.getList(params).then(res => {
       const data = res.data || res || { list: [], total: 0 };
-      const newList = reset ? (data.list || []) : this.data.list.concat(data.list || []);
+      // 注入 expanded 字段：默认收起
+      const decorated = (data.list || []).map(item => ({ ...item, expanded: false }));
+      const newList = reset ? decorated : this.data.list.concat(decorated);
       const total = data.total || 0;
 
       this.setData({

@@ -66,8 +66,8 @@
         <view class="item-arrow {{item.expanded ? 'open' : ''}}">›</view>
       </view>
 
-      <!-- 字辈序列 -->
-      <view wx:if="{{item.generation_sequence && item.generation_sequence.length > 0}}" class="gen-seq">
+      <!-- 字辈序列（默认只显示第一行，展开后全部显示） -->
+      <view wx:if="{{item.generation_sequence && item.generation_sequence.length > 0}}" class="gen-seq {{item.expanded ? 'expanded' : ''}}">
         <view
           wx:for="{{item.generation_sequence}}"
           wx:for-item="ch"
@@ -80,6 +80,8 @@
           <text class="gen-num">{{gi + 1}}</text>
           <text class="gen-text">{{ch}}</text>
         </view>
+        <!-- 未展开时，底部渐变蒙层提示"可展开" -->
+        <view wx:if="{{!item.expanded}}" class="seq-fade" catchtap="onToggleItem" data-idx="{{idx}}"></view>
       </view>
 
       <!-- 无字辈提示 -->

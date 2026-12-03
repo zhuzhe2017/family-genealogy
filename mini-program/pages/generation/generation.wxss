@@ -129,10 +129,30 @@ page { background: #F5F5F5; }
 
 /* 字辈序列 */
 .gen-seq {
+  position: relative;
   padding: 8rpx 28rpx 20rpx;
   display: flex;
   flex-wrap: wrap;
   gap: 12rpx;
+  /* 默认只显示第一行 */
+  max-height: 120rpx;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+}
+/* 展开后解除高度限制 */
+.gen-seq.expanded {
+  max-height: 2000rpx;
+  overflow: visible;
+}
+/* 底部渐变蒙层：提示还有内容 */
+.seq-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40rpx;
+  background: linear-gradient(to top, #fff 0%, rgba(255,255,255,0) 100%);
+  pointer-events: auto;
 }
 .gen-char {
   display: flex;
