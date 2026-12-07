@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Icon } from '@iconify/vue';
 import dayjs from 'dayjs';
@@ -14,7 +13,6 @@ import {
 import { useEcharts, type ECOption } from '@/hooks/common/echarts';
 import { useSiteConfigStore } from '@/store/modules/site-config';
 
-const router = useRouter();
 const { t } = useI18n();
 const siteConfigStore = useSiteConfigStore();
 

@@ -3,7 +3,7 @@ import { ref, computed } from 'vue';
 
 defineOptions({ name: 'IconPicker' });
 
-const props = defineProps<{
+defineProps<{
   modelValue: string;
 }>();
 

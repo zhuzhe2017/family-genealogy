@@ -176,7 +176,9 @@ onMounted(loadList);
           type="error"
           ghost
           @click="handleBatchDelete"
-        >批量删除</NButton>
+        >
+          批量删除
+        </NButton>
       </div>
     </NCard>
 

@@ -4,9 +4,9 @@ import { useRoute } from 'vue-router';
 import {
   NButton, NDataTable, NDatePicker, NForm, NFormItem, NInput, NModal, NPagination,
   NRadio, NRadioGroup, NSelect, NSpace, NSpin, NTag, NSwitch, NInputNumber,
-  NScrollbar, NAlert, NUpload, NCard, NGrid, NGi
+  NScrollbar, NAlert, NUpload
 } from 'naive-ui';
-import type { FormInst, FormRules, UploadCustomRequestOptions, UploadFileInfo } from 'naive-ui';
+import type { DataTableColumn, FormInst, FormRules, UploadCustomRequestOptions } from 'naive-ui';
 import {
   fetchTenantMembers, fetchTenantMemberDetail, createTenantMember, updateTenantMember,
   deleteTenantMember, toggleTenantMemberAlive, fetchTenantFatherCandidates, fetchTenantFatherSpouses,
@@ -133,7 +133,6 @@ const form = reactive({
 
 const fatherRequired = computed(() => form.generation >= 2);
 const fatherDisabled = computed(() => form.generation === 1);
-const showMotherSelect = computed(() => !!form.fatherId && motherCandidates.value.length > 0);
 
 const formRules: FormRules = {
   name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
@@ -155,6 +154,7 @@ const formRules: FormRules = {
 // 母亲候选
 const motherCandidates = ref<Api.Tenant.FatherSpouse[]>([]);
 const motherLoading = ref(false);
+const showMotherSelect = computed(() => !!form.fatherId && motherCandidates.value.length > 0);
 
 // 父亲选择弹窗
 const showFatherModal = ref(false);
@@ -241,8 +241,8 @@ function parseSpouseInfo(raw: string | null | unknown): SpouseItem[] {
   try {
     parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
   } catch { return []; }
-  const list = Array.isArray(parsed) ? parsed : [parsed];
-  return list
+  const spouseList = Array.isArray(parsed) ? parsed : [parsed];
+  return spouseList
     .map((s: any) => ({
       name: s.name || '',
       birthDate: s.birthDate || s.birth_date || '',
@@ -305,13 +305,13 @@ async function loadMotherCandidates(fid: number, fatherId: string) {
   motherLoading.value = true;
   try {
     const { data } = await fetchTenantFatherSpouses(fid, fatherId);
-    const list = (data || []).filter((s: Api.Tenant.FatherSpouse) => s.name);
-    motherCandidates.value = list;
+    const spouses = (data || []).filter((s: Api.Tenant.FatherSpouse) => s.name);
+    motherCandidates.value = spouses;
     const current = form.motherId;
-    if (current && !list.some((_s, i) => String(i) === current)) {
+    if (current && !spouses.some((_s, i) => String(i) === current)) {
       form.motherId = '';
     }
-    if (list.length === 1) form.motherId = '0';
+    if (spouses.length === 1) form.motherId = '0';
   } finally {
     motherLoading.value = false;
   }
@@ -359,8 +359,8 @@ async function searchFatherCandidates(append = false) {
       page: fatherSearchPage,
       pageSize: 20
     });
-    const list = data?.list || [];
-    fatherCandidates.value = append ? [...fatherCandidates.value, ...list] : list;
+    const candidates = data?.list || [];
+    fatherCandidates.value = append ? [...fatherCandidates.value, ...candidates] : candidates;
     fatherSearchPage += 1;
     fatherHasMore.value = fatherCandidates.value.length < Number(data?.total || 0);
   } finally {
@@ -382,9 +382,9 @@ async function onSelectCandidate(candidate: Api.Tenant.FatherCandidate) {
   loadingCandidateMothers.value[candidate.id] = true;
   try {
     const { data } = await fetchTenantFatherSpouses(familyId.value, candidate.id);
-    const list = (data || []).filter((s: Api.Tenant.FatherSpouse) => s.name);
-    candidateMotherMap.value[candidate.id] = list;
-    if (list.length === 1) selectedCandidateMotherIndex.value = '0';
+    const mothers = (data || []).filter((s: Api.Tenant.FatherSpouse) => s.name);
+    candidateMotherMap.value[candidate.id] = mothers;
+    if (mothers.length === 1) selectedCandidateMotherIndex.value = '0';
   } finally {
     loadingCandidateMothers.value[candidate.id] = false;
   }
@@ -407,10 +407,6 @@ function confirmSelectFather() {
   else if (mothers.length > 1 && selectedCandidateMotherIndex.value) form.motherId = selectedCandidateMotherIndex.value;
   else form.motherId = '';
   showFatherModal.value = false;
-}
-
-function selectFather(candidate: Api.Tenant.FatherCandidate) {
-  onSelectCandidate(candidate).then(() => confirmSelectFather());
 }
 
 function clearFather() {

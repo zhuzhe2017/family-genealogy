@@ -25,7 +25,6 @@ import { useAuth } from '@/hooks/business/auth';
 import { useEcharts, type ECOption } from '@/hooks/common/echarts';
 import {
   fetchAdminMemberList,
-  fetchAdminMemberDetail,
   fetchAdminMemberCreate,
   fetchAdminMemberUpdate,
   fetchAdminMemberDelete,
@@ -49,7 +48,6 @@ import {
 } from '@/service/api';
 import type {
   MemberItem,
-  MemberDetail,
   LevelItem,
   PointsRuleItem,
   PointsRecordItem,
@@ -986,23 +984,6 @@ const stats = ref<MemberStatsOverview | null>(null);
 const trend = ref<ConsumeTrendItem[]>([]);
 const statsLoading = ref(false);
 
-async function loadStats() {
-  statsLoading.value = true;
-  try {
-    const [sRes, tRes] = await Promise.all([fetchMemberStatsOverview(), fetchConsumeTrend(6)]);
-    if (sRes.error) {
-      message.error(sRes.error.message);
-      return;
-    }
-    stats.value = sRes.data;
-    trend.value = tRes.data || [];
-    updateLevelPie();
-    updateTrendChart();
-  } finally {
-    statsLoading.value = false;
-  }
-}
-
 const levelPieOptions = computed<ECOption>(() => {
   const data = (stats.value?.levelDistribution || []).map(d => ({ name: d.levelName, value: d.count }));
   return {
@@ -1049,6 +1030,23 @@ const trendOptions = computed<ECOption>(() => ({
 
 const { domRef: trendDomRef, updateOptions: updateTrendChart } = useEcharts(() => trendOptions.value as ECOption);
 
+async function loadStats() {
+  statsLoading.value = true;
+  try {
+    const [sRes, tRes] = await Promise.all([fetchMemberStatsOverview(), fetchConsumeTrend(6)]);
+    if (sRes.error) {
+      message.error(sRes.error.message);
+      return;
+    }
+    stats.value = sRes.data;
+    trend.value = tRes.data || [];
+    updateLevelPie();
+    updateTrendChart();
+  } finally {
+    statsLoading.value = false;
+  }
+}
+
 const TYPE_COLORS = ['#2080f0', '#18a058', '#f0a020', '#d03050', '#8a2be2'];
 
 /** 消费类型分布列 */
@@ -1067,27 +1065,6 @@ const typeDistributionColumns: DataTableColumn<{ consumeType: string; count: num
   { title: '消费金额(元)', key: 'amount', align: 'right', render: row => fmtMoney(row.amount) }
 ];
 
-// ==================== 详情 ====================
-const detailVisible = ref(false);
-const detailLoading = ref(false);
-const detail = ref<MemberDetail | null>(null);
-
-async function openDetail(row: MemberItem) {
-  detailVisible.value = true;
-  detailLoading.value = true;
-  detail.value = null;
-  try {
-    const { data, error } = await fetchAdminMemberDetail(row.id);
-    if (error) {
-      message.error(error.message);
-      return;
-    }
-    detail.value = data;
-  } finally {
-    detailLoading.value = false;
-  }
-}
-
 onMounted(() => {
   loadLevels();
   loadMembers();
@@ -1101,19 +1078,19 @@ onMounted(() => {
 
 <template>
   <div class="min-h-500px">
-    <n-tabs type="line" animated>
+    <NTabs type="line" animated>
       <!-- 会员列表 -->
-      <n-tab-pane name="members" tab="会员列表">
-        <n-space class="mb-16px" wrap align="center">
-          <n-input v-model:value="memberSearch.keyword" placeholder="姓名/编号/手机号" clearable style="width: 200px" @keyup.enter="handleMemberSearch" />
-          <n-select v-model:value="memberSearch.levelId" :options="levelOptions" placeholder="等级" clearable style="width: 140px" />
-          <n-select v-model:value="memberSearch.status" :options="ENABLE_OPTIONS" placeholder="状态" clearable style="width: 120px" />
-          <n-button type="primary" @click="handleMemberSearch">查询</n-button>
-          <n-button @click="handleMemberReset">重置</n-button>
-          <n-button v-if="hasAuth('system:member:create')" type="primary" @click="openMemberCreate">新增会员</n-button>
-          <n-button v-if="hasAuth('system:member:export')" @click="handleMemberExport">导出 Excel</n-button>
-        </n-space>
-        <n-data-table
+      <NTabPane name="members" tab="会员列表">
+        <NSpace class="mb-16px" wrap align="center">
+          <NInput v-model:value="memberSearch.keyword" placeholder="姓名/编号/手机号" clearable style="width: 200px" @keyup.enter="handleMemberSearch" />
+          <NSelect v-model:value="memberSearch.levelId" :options="levelOptions" placeholder="等级" clearable style="width: 140px" />
+          <NSelect v-model:value="memberSearch.status" :options="ENABLE_OPTIONS" placeholder="状态" clearable style="width: 120px" />
+          <NButton type="primary" @click="handleMemberSearch">查询</NButton>
+          <NButton @click="handleMemberReset">重置</NButton>
+          <NButton v-if="hasAuth('system:member:create')" type="primary" @click="openMemberCreate">新增会员</NButton>
+          <NButton v-if="hasAuth('system:member:export')" @click="handleMemberExport">导出 Excel</NButton>
+        </NSpace>
+        <NDataTable
           :columns="memberColumns"
           :data="memberTableData"
           :loading="memberLoading"
@@ -1122,34 +1099,34 @@ onMounted(() => {
           @update:page="(p: number) => { memberPagination.page = p; loadMembers(); }"
           @update:page-size="(s: number) => { memberPagination.pageSize = s; memberPagination.page = 1; loadMembers(); }"
         />
-      </n-tab-pane>
+      </NTabPane>
 
       <!-- 等级管理 -->
-      <n-tab-pane name="levels" tab="等级管理">
-        <n-space class="mb-16px" wrap>
-          <n-button v-if="hasAuth('system:member:create')" type="primary" @click="openLevelCreate">新增等级</n-button>
-        </n-space>
-        <n-data-table :columns="levelColumns" :data="levelTableData" :loading="levelLoading" :row-key="(row: LevelItem) => row.id" />
-      </n-tab-pane>
+      <NTabPane name="levels" tab="等级管理">
+        <NSpace class="mb-16px" wrap>
+          <NButton v-if="hasAuth('system:member:create')" type="primary" @click="openLevelCreate">新增等级</NButton>
+        </NSpace>
+        <NDataTable :columns="levelColumns" :data="levelTableData" :loading="levelLoading" :row-key="(row: LevelItem) => row.id" />
+      </NTabPane>
 
       <!-- 积分规则 -->
-      <n-tab-pane name="rules" tab="积分规则">
-        <n-space class="mb-16px" wrap>
-          <n-button v-if="hasAuth('system:member:create')" type="primary" @click="openRuleCreate">新增规则</n-button>
-        </n-space>
-        <n-data-table :columns="ruleColumns" :data="ruleTableData" :loading="ruleLoading" :row-key="(row: PointsRuleItem) => row.id" />
-      </n-tab-pane>
+      <NTabPane name="rules" tab="积分规则">
+        <NSpace class="mb-16px" wrap>
+          <NButton v-if="hasAuth('system:member:create')" type="primary" @click="openRuleCreate">新增规则</NButton>
+        </NSpace>
+        <NDataTable :columns="ruleColumns" :data="ruleTableData" :loading="ruleLoading" :row-key="(row: PointsRuleItem) => row.id" />
+      </NTabPane>
 
       <!-- 积分记录 -->
-      <n-tab-pane name="points" tab="积分记录">
-        <n-space class="mb-16px" wrap align="center">
-          <n-input v-model:value="pointsSearch.memberId" placeholder="会员ID" clearable style="width: 110px" @keyup.enter="handlePointsSearch" />
-          <n-select v-model:value="pointsSearch.bizType" :options="POINTS_BIZ_OPTIONS" placeholder="业务类型" clearable style="width: 140px" />
-          <n-input v-model:value="pointsSearch.keyword" placeholder="会员名/编号" clearable style="width: 180px" @keyup.enter="handlePointsSearch" />
-          <n-button type="primary" @click="handlePointsSearch">查询</n-button>
-          <n-button @click="handlePointsReset">重置</n-button>
-        </n-space>
-        <n-data-table
+      <NTabPane name="points" tab="积分记录">
+        <NSpace class="mb-16px" wrap align="center">
+          <NInput v-model:value="pointsSearch.memberId" placeholder="会员ID" clearable style="width: 110px" @keyup.enter="handlePointsSearch" />
+          <NSelect v-model:value="pointsSearch.bizType" :options="POINTS_BIZ_OPTIONS" placeholder="业务类型" clearable style="width: 140px" />
+          <NInput v-model:value="pointsSearch.keyword" placeholder="会员名/编号" clearable style="width: 180px" @keyup.enter="handlePointsSearch" />
+          <NButton type="primary" @click="handlePointsSearch">查询</NButton>
+          <NButton @click="handlePointsReset">重置</NButton>
+        </NSpace>
+        <NDataTable
           :columns="pointsColumns"
           :data="pointsTableData"
           :loading="pointsLoading"
@@ -1158,23 +1135,23 @@ onMounted(() => {
           @update:page="(p: number) => { pointsPagination.page = p; loadPointsRecords(); }"
           @update:page-size="(s: number) => { pointsPagination.pageSize = s; pointsPagination.page = 1; loadPointsRecords(); }"
         />
-      </n-tab-pane>
+      </NTabPane>
 
       <!-- 消费记录 -->
-      <n-tab-pane name="consume" tab="消费记录">
-        <n-space class="mb-16px" wrap align="center">
-          <n-input v-model:value="consumeSearch.memberId" placeholder="会员ID" clearable style="width: 110px" @keyup.enter="handleConsumeSearch" />
-          <n-select v-model:value="consumeSearch.consumeType" :options="CONSUME_TYPE_OPTIONS" placeholder="消费类型" clearable style="width: 140px" />
-          <n-select v-model:value="consumeSearch.status" :options="ENABLE_OPTIONS" placeholder="状态" clearable style="width: 110px" />
-          <n-input v-model:value="consumeSearch.keyword" placeholder="订单号/会员名" clearable style="width: 180px" @keyup.enter="handleConsumeSearch" />
-          <n-date-picker v-model:formatted-value="consumeSearch.startTime" value-format="yyyy-MM-dd" type="date" clearable placeholder="开始日期" style="width: 140px" />
-          <n-date-picker v-model:formatted-value="consumeSearch.endTime" value-format="yyyy-MM-dd" type="date" clearable placeholder="结束日期" style="width: 140px" />
-          <n-button type="primary" @click="handleConsumeSearch">查询</n-button>
-          <n-button @click="handleConsumeReset">重置</n-button>
-          <n-button v-if="hasAuth('system:member:create')" type="primary" @click="openConsumeCreate">新增消费</n-button>
-          <n-button v-if="hasAuth('system:member:export')" @click="handleConsumeExport">导出 Excel</n-button>
-        </n-space>
-        <n-data-table
+      <NTabPane name="consume" tab="消费记录">
+        <NSpace class="mb-16px" wrap align="center">
+          <NInput v-model:value="consumeSearch.memberId" placeholder="会员ID" clearable style="width: 110px" @keyup.enter="handleConsumeSearch" />
+          <NSelect v-model:value="consumeSearch.consumeType" :options="CONSUME_TYPE_OPTIONS" placeholder="消费类型" clearable style="width: 140px" />
+          <NSelect v-model:value="consumeSearch.status" :options="ENABLE_OPTIONS" placeholder="状态" clearable style="width: 110px" />
+          <NInput v-model:value="consumeSearch.keyword" placeholder="订单号/会员名" clearable style="width: 180px" @keyup.enter="handleConsumeSearch" />
+          <NDatePicker v-model:formatted-value="consumeSearch.startTime" value-format="yyyy-MM-dd" type="date" clearable placeholder="开始日期" style="width: 140px" />
+          <NDatePicker v-model:formatted-value="consumeSearch.endTime" value-format="yyyy-MM-dd" type="date" clearable placeholder="结束日期" style="width: 140px" />
+          <NButton type="primary" @click="handleConsumeSearch">查询</NButton>
+          <NButton @click="handleConsumeReset">重置</NButton>
+          <NButton v-if="hasAuth('system:member:create')" type="primary" @click="openConsumeCreate">新增消费</NButton>
+          <NButton v-if="hasAuth('system:member:export')" @click="handleConsumeExport">导出 Excel</NButton>
+        </NSpace>
+        <NDataTable
           :columns="consumeColumns"
           :data="consumeTableData"
           :loading="consumeLoading"
@@ -1183,216 +1160,220 @@ onMounted(() => {
           @update:page="(p: number) => { consumePagination.page = p; loadConsume(); }"
           @update:page-size="(s: number) => { consumePagination.pageSize = s; consumePagination.page = 1; loadConsume(); }"
         />
-      </n-tab-pane>
+      </NTabPane>
 
       <!-- 统计分析 -->
-      <n-tab-pane name="stats" tab="统计分析">
-        <n-spin :show="statsLoading">
-          <n-grid :cols="4" :x-gap="12" :y-gap="12" class="mb-16px" responsive="screen" item-responsive>
-            <n-gi span="4 s:2 m:1">
-              <n-card size="small">
-                <n-statistic label="会员总数" :value="stats?.memberCount || 0" />
-              </n-card>
-            </n-gi>
-            <n-gi span="4 s:2 m:1">
-              <n-card size="small">
-                <n-statistic label="活跃会员" :value="stats?.activeCount || 0" />
-              </n-card>
-            </n-gi>
-            <n-gi span="4 s:2 m:1">
-              <n-card size="small">
-                <n-statistic label="累计消费(元)" :value="fmtMoney(stats?.totalConsume)" :precision="2" />
-              </n-card>
-            </n-gi>
-            <n-gi span="4 s:2 m:1">
-              <n-card size="small">
-                <n-statistic label="本月消费(元)" :value="fmtMoney(stats?.monthConsume)" :precision="2" />
-              </n-card>
-            </n-gi>
-          </n-grid>
+      <NTabPane name="stats" tab="统计分析">
+        <NSpin :show="statsLoading">
+          <NGrid :cols="4" :x-gap="12" :y-gap="12" class="mb-16px" responsive="screen" item-responsive>
+            <NGi span="4 s:2 m:1">
+              <NCard size="small">
+                <NStatistic label="会员总数" :value="stats?.memberCount || 0" />
+              </NCard>
+            </NGi>
+            <NGi span="4 s:2 m:1">
+              <NCard size="small">
+                <NStatistic label="活跃会员" :value="stats?.activeCount || 0" />
+              </NCard>
+            </NGi>
+            <NGi span="4 s:2 m:1">
+              <NCard size="small">
+                <NStatistic label="累计消费(元)" :value="fmtMoney(stats?.totalConsume)" :precision="2" />
+              </NCard>
+            </NGi>
+            <NGi span="4 s:2 m:1">
+              <NCard size="small">
+                <NStatistic label="本月消费(元)" :value="fmtMoney(stats?.monthConsume)" :precision="2" />
+              </NCard>
+            </NGi>
+          </NGrid>
 
-          <n-grid :cols="2" :x-gap="12" :y-gap="12" responsive="screen" item-responsive>
-            <n-gi span="2 m:1">
-              <n-card size="small" title="会员等级分布">
+          <NGrid :cols="2" :x-gap="12" :y-gap="12" responsive="screen" item-responsive>
+            <NGi span="2 m:1">
+              <NCard size="small" title="会员等级分布">
                 <div class="relative">
                   <div ref="levelPieDomRef" class="h-320px w-full" />
-                  <n-empty
+                  <NEmpty
                     v-if="!(stats?.levelDistribution || []).length"
                     description="暂无数据"
                     class="absolute inset-0 flex items-center justify-center"
                   />
                 </div>
-              </n-card>
-            </n-gi>
-            <n-gi span="2 m:1">
-              <n-card size="small" title="近 6 个月消费趋势">
+              </NCard>
+            </NGi>
+            <NGi span="2 m:1">
+              <NCard size="small" title="近 6 个月消费趋势">
                 <div class="relative">
                   <div ref="trendDomRef" class="h-320px w-full" />
-                  <n-empty
+                  <NEmpty
                     v-if="!trend.length"
                     description="暂无数据"
                     class="absolute inset-0 flex items-center justify-center"
                   />
                 </div>
-              </n-card>
-            </n-gi>
-          </n-grid>
+              </NCard>
+            </NGi>
+          </NGrid>
 
-          <n-card size="small" title="消费类型分布" class="mt-16px">
-            <n-data-table
+          <NCard size="small" title="消费类型分布" class="mt-16px">
+            <NDataTable
               :columns="typeDistributionColumns"
               :data="stats?.typeDistribution || []"
               :pagination="false"
               :row-key="(row: any) => row.consumeType"
             />
-            <n-empty v-if="!(stats?.typeDistribution || []).length" description="暂无数据" />
-          </n-card>
-        </n-spin>
-      </n-tab-pane>
-    </n-tabs>
+            <NEmpty v-if="!(stats?.typeDistribution || []).length" description="暂无数据" />
+          </NCard>
+        </NSpin>
+      </NTabPane>
+    </NTabs>
 
     <!-- 会员新增/编辑 -->
-    <n-modal v-model:show="memberModalVisible" preset="card" :title="memberForm.id === 0 ? '新增会员' : '编辑会员'" style="width: 520px">
-      <n-form ref="memberFormRef" :model="memberForm" label-placement="left" label-width="90px">
-        <n-form-item label="姓名" required :rule="{ required: true, message: '请输入会员姓名' }">
-          <n-input v-model:value="memberForm.name" placeholder="请输入姓名" />
-        </n-form-item>
-        <n-form-item label="手机号" :rule="{
-          validator: () => !memberForm.phone || /^1[3-9]\d{9}$/.test(memberForm.phone),
-          message: '请输入正确的 11 位手机号',
-          trigger: ['input', 'blur']
-        }">
-          <n-input v-model:value="memberForm.phone" placeholder="选填" />
-        </n-form-item>
-        <n-form-item label="性别">
-          <n-select v-model:value="memberForm.gender" :options="GENDER_OPTIONS" />
-        </n-form-item>
-        <n-form-item label="生日">
-          <n-date-picker v-model:formatted-value="memberForm.birthday" value-format="yyyy-MM-dd" type="date" clearable placeholder="选填" style="width: 100%" />
-        </n-form-item>
-        <n-form-item label="等级">
-          <n-select v-model:value="memberForm.levelId" :options="levelOptions" clearable placeholder="自动匹配" />
-        </n-form-item>
-        <n-form-item v-if="memberForm.id === 0" label="初始积分">
-          <n-input-number v-model:value="memberForm.points" :min="0" style="width: 100%" />
-        </n-form-item>
-        <n-form-item label="状态">
-          <n-select v-model:value="memberForm.status" :options="ENABLE_OPTIONS" />
-        </n-form-item>
-        <n-form-item label="备注">
-          <n-input v-model:value="memberForm.remark" type="textarea" :rows="2" placeholder="选填" />
-        </n-form-item>
-      </n-form>
+    <NModal v-model:show="memberModalVisible" preset="card" :title="memberForm.id === 0 ? '新增会员' : '编辑会员'" style="width: 520px">
+      <NForm ref="memberFormRef" :model="memberForm" label-placement="left" label-width="90px">
+        <NFormItem label="姓名" required :rule="{ required: true, message: '请输入会员姓名' }">
+          <NInput v-model:value="memberForm.name" placeholder="请输入姓名" />
+        </NFormItem>
+        <NFormItem
+          label="手机号" :rule="{
+            validator: () => !memberForm.phone || /^1[3-9]\d{9}$/.test(memberForm.phone),
+            message: '请输入正确的 11 位手机号',
+            trigger: ['input', 'blur']
+          }"
+        >
+          <NInput v-model:value="memberForm.phone" placeholder="选填" />
+        </NFormItem>
+        <NFormItem label="性别">
+          <NSelect v-model:value="memberForm.gender" :options="GENDER_OPTIONS" />
+        </NFormItem>
+        <NFormItem label="生日">
+          <NDatePicker v-model:formatted-value="memberForm.birthday" value-format="yyyy-MM-dd" type="date" clearable placeholder="选填" style="width: 100%" />
+        </NFormItem>
+        <NFormItem label="等级">
+          <NSelect v-model:value="memberForm.levelId" :options="levelOptions" clearable placeholder="自动匹配" />
+        </NFormItem>
+        <NFormItem v-if="memberForm.id === 0" label="初始积分">
+          <NInputNumber v-model:value="memberForm.points" :min="0" style="width: 100%" />
+        </NFormItem>
+        <NFormItem label="状态">
+          <NSelect v-model:value="memberForm.status" :options="ENABLE_OPTIONS" />
+        </NFormItem>
+        <NFormItem label="备注">
+          <NInput v-model:value="memberForm.remark" type="textarea" :rows="2" placeholder="选填" />
+        </NFormItem>
+      </NForm>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="memberModalVisible = false">取消</n-button>
-          <n-button type="primary" :loading="memberSaving" @click="submitMember">保存</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="memberModalVisible = false">取消</NButton>
+          <NButton type="primary" :loading="memberSaving" @click="submitMember">保存</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
 
     <!-- 人工调分 -->
-    <n-modal v-model:show="adjustVisible" preset="card" title="人工调整积分" style="width: 440px">
-      <n-form ref="adjustFormRef" :model="adjustForm" label-placement="left" label-width="90px">
-        <n-form-item label="会员">
+    <NModal v-model:show="adjustVisible" preset="card" title="人工调整积分" style="width: 440px">
+      <NForm ref="adjustFormRef" :model="adjustForm" label-placement="left" label-width="90px">
+        <NFormItem label="会员">
           <span>{{ adjustForm.memberName }}</span>
-        </n-form-item>
-        <n-form-item label="变动积分" required :rule="{
-          validator: () => adjustForm.changePoints !== 0,
-          message: '变动积分不能为 0',
-          trigger: ['input', 'blur']
-        }">
-          <n-input-number v-model:value="adjustForm.changePoints" :min="-100000" :max="100000" style="width: 100%" placeholder="正数增加 / 负数扣减" />
-        </n-form-item>
-        <n-form-item label="备注">
-          <n-input v-model:value="adjustForm.remark" type="textarea" :rows="2" placeholder="调整原因" />
-        </n-form-item>
-      </n-form>
+        </NFormItem>
+        <NFormItem
+          label="变动积分" required :rule="{
+            validator: () => adjustForm.changePoints !== 0,
+            message: '变动积分不能为 0',
+            trigger: ['input', 'blur']
+          }"
+        >
+          <NInputNumber v-model:value="adjustForm.changePoints" :min="-100000" :max="100000" style="width: 100%" placeholder="正数增加 / 负数扣减" />
+        </NFormItem>
+        <NFormItem label="备注">
+          <NInput v-model:value="adjustForm.remark" type="textarea" :rows="2" placeholder="调整原因" />
+        </NFormItem>
+      </NForm>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="adjustVisible = false">取消</n-button>
-          <n-button type="primary" :loading="adjustSaving" @click="submitAdjust">确定</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="adjustVisible = false">取消</NButton>
+          <NButton type="primary" :loading="adjustSaving" @click="submitAdjust">确定</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
 
     <!-- 等级新增/编辑 -->
-    <n-modal v-model:show="levelModalVisible" preset="card" :title="levelForm.id === 0 ? '新增等级' : '编辑等级'" style="width: 500px">
-      <n-form ref="levelFormRef" :model="levelForm" label-placement="left" label-width="90px">
-        <n-form-item label="等级名称" required :rule="{ required: true, message: '请输入等级名称' }">
-          <n-input v-model:value="levelForm.name" placeholder="如：金卡会员" />
-        </n-form-item>
-        <n-form-item label="等级编码" required :rule="{ required: true, message: '请输入等级编码' }">
-          <n-input v-model:value="levelForm.code" placeholder="如：gold" />
-        </n-form-item>
-        <n-form-item label="积分下限" required>
-          <n-input-number v-model:value="levelForm.pointsMin" :min="0" style="width: 100%" />
-        </n-form-item>
-        <n-form-item label="积分上限">
-          <n-input-number v-model:value="levelForm.pointsMax" :min="0" style="width: 100%" placeholder="0 表示不限" />
-        </n-form-item>
-        <n-form-item label="折扣率" required>
-          <n-input-number v-model:value="levelForm.discountRate" :min="0" :max="1" :step="0.05" style="width: 100%" placeholder="0~1，如 0.9 表示 9 折" />
-        </n-form-item>
-        <n-form-item label="排序">
-          <n-input-number v-model:value="levelForm.sortOrder" :min="0" style="width: 100%" />
-        </n-form-item>
-        <n-form-item label="状态">
-          <n-select v-model:value="levelForm.status" :options="ENABLE_OPTIONS" />
-        </n-form-item>
-        <n-form-item label="备注">
-          <n-input v-model:value="levelForm.remark" type="textarea" :rows="2" placeholder="选填" />
-        </n-form-item>
-      </n-form>
+    <NModal v-model:show="levelModalVisible" preset="card" :title="levelForm.id === 0 ? '新增等级' : '编辑等级'" style="width: 500px">
+      <NForm ref="levelFormRef" :model="levelForm" label-placement="left" label-width="90px">
+        <NFormItem label="等级名称" required :rule="{ required: true, message: '请输入等级名称' }">
+          <NInput v-model:value="levelForm.name" placeholder="如：金卡会员" />
+        </NFormItem>
+        <NFormItem label="等级编码" required :rule="{ required: true, message: '请输入等级编码' }">
+          <NInput v-model:value="levelForm.code" placeholder="如：gold" />
+        </NFormItem>
+        <NFormItem label="积分下限" required>
+          <NInputNumber v-model:value="levelForm.pointsMin" :min="0" style="width: 100%" />
+        </NFormItem>
+        <NFormItem label="积分上限">
+          <NInputNumber v-model:value="levelForm.pointsMax" :min="0" style="width: 100%" placeholder="0 表示不限" />
+        </NFormItem>
+        <NFormItem label="折扣率" required>
+          <NInputNumber v-model:value="levelForm.discountRate" :min="0" :max="1" :step="0.05" style="width: 100%" placeholder="0~1，如 0.9 表示 9 折" />
+        </NFormItem>
+        <NFormItem label="排序">
+          <NInputNumber v-model:value="levelForm.sortOrder" :min="0" style="width: 100%" />
+        </NFormItem>
+        <NFormItem label="状态">
+          <NSelect v-model:value="levelForm.status" :options="ENABLE_OPTIONS" />
+        </NFormItem>
+        <NFormItem label="备注">
+          <NInput v-model:value="levelForm.remark" type="textarea" :rows="2" placeholder="选填" />
+        </NFormItem>
+      </NForm>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="levelModalVisible = false">取消</n-button>
-          <n-button type="primary" :loading="levelSaving" @click="submitLevel">保存</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="levelModalVisible = false">取消</NButton>
+          <NButton type="primary" :loading="levelSaving" @click="submitLevel">保存</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
 
     <!-- 积分规则新增/编辑 -->
-    <n-modal v-model:show="ruleModalVisible" preset="card" :title="ruleForm.id === 0 ? '新增积分规则' : '编辑积分规则'" style="width: 500px">
-      <n-form ref="ruleFormRef" :model="ruleForm" label-placement="left" label-width="100px">
-        <n-form-item label="规则名称" required :rule="{ required: true, message: '请输入规则名称' }">
-          <n-input v-model:value="ruleForm.name" placeholder="如：消费积分" />
-        </n-form-item>
-        <n-form-item label="规则编码" required :rule="{ required: true, message: '请输入规则编码' }">
-          <n-input v-model:value="ruleForm.code" placeholder="如：consume" />
-        </n-form-item>
-        <n-form-item label="固定积分">
-          <n-input-number v-model:value="ruleForm.points" :min="0" style="width: 100%" placeholder="按次固定赠送" />
-        </n-form-item>
-        <n-form-item label="每元积分">
-          <n-input-number v-model:value="ruleForm.pointsPerAmount" :min="0" :precision="2" :step="0.1" style="width: 100%" placeholder="按消费金额赠送" />
-        </n-form-item>
-        <n-form-item label="是否启用">
-          <n-select v-model:value="ruleForm.enabled" :options="ENABLE_OPTIONS" />
-        </n-form-item>
-        <n-form-item label="排序">
-          <n-input-number v-model:value="ruleForm.sortOrder" :min="0" style="width: 100%" />
-        </n-form-item>
-        <n-form-item label="备注">
-          <n-input v-model:value="ruleForm.remark" type="textarea" :rows="2" placeholder="选填" />
-        </n-form-item>
-      </n-form>
+    <NModal v-model:show="ruleModalVisible" preset="card" :title="ruleForm.id === 0 ? '新增积分规则' : '编辑积分规则'" style="width: 500px">
+      <NForm ref="ruleFormRef" :model="ruleForm" label-placement="left" label-width="100px">
+        <NFormItem label="规则名称" required :rule="{ required: true, message: '请输入规则名称' }">
+          <NInput v-model:value="ruleForm.name" placeholder="如：消费积分" />
+        </NFormItem>
+        <NFormItem label="规则编码" required :rule="{ required: true, message: '请输入规则编码' }">
+          <NInput v-model:value="ruleForm.code" placeholder="如：consume" />
+        </NFormItem>
+        <NFormItem label="固定积分">
+          <NInputNumber v-model:value="ruleForm.points" :min="0" style="width: 100%" placeholder="按次固定赠送" />
+        </NFormItem>
+        <NFormItem label="每元积分">
+          <NInputNumber v-model:value="ruleForm.pointsPerAmount" :min="0" :precision="2" :step="0.1" style="width: 100%" placeholder="按消费金额赠送" />
+        </NFormItem>
+        <NFormItem label="是否启用">
+          <NSelect v-model:value="ruleForm.enabled" :options="ENABLE_OPTIONS" />
+        </NFormItem>
+        <NFormItem label="排序">
+          <NInputNumber v-model:value="ruleForm.sortOrder" :min="0" style="width: 100%" />
+        </NFormItem>
+        <NFormItem label="备注">
+          <NInput v-model:value="ruleForm.remark" type="textarea" :rows="2" placeholder="选填" />
+        </NFormItem>
+      </NForm>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="ruleModalVisible = false">取消</n-button>
-          <n-button type="primary" :loading="ruleSaving" @click="submitRule">保存</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="ruleModalVisible = false">取消</NButton>
+          <NButton type="primary" :loading="ruleSaving" @click="submitRule">保存</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
 
     <!-- 新增消费记录 -->
-    <n-modal v-model:show="consumeModalVisible" preset="card" title="新增消费记录" style="width: 480px">
-      <n-form ref="consumeFormRef" :model="consumeForm" label-placement="left" label-width="90px">
-        <n-form-item label="订单号">
-          <n-input v-model:value="consumeForm.orderNo" placeholder="选填，自动生成" />
-        </n-form-item>
-        <n-form-item label="会员" required :rule="{ required: true, message: '请选择会员' }">
-          <n-select
+    <NModal v-model:show="consumeModalVisible" preset="card" title="新增消费记录" style="width: 480px">
+      <NForm ref="consumeFormRef" :model="consumeForm" label-placement="left" label-width="90px">
+        <NFormItem label="订单号">
+          <NInput v-model:value="consumeForm.orderNo" placeholder="选填，自动生成" />
+        </NFormItem>
+        <NFormItem label="会员" required :rule="{ required: true, message: '请选择会员' }">
+          <NSelect
             v-model:value="consumeForm.memberId"
             :options="memberOptions"
             :loading="memberSearchLoading"
@@ -1402,30 +1383,32 @@ onMounted(() => {
             placeholder="搜索并选择会员"
             @search="searchMemberOptions"
           />
-        </n-form-item>
-        <n-form-item label="消费类型">
-          <n-select v-model:value="consumeForm.consumeType" :options="CONSUME_TYPE_OPTIONS" />
-        </n-form-item>
-        <n-form-item label="金额(元)" required :rule="{
-          validator: () => consumeForm.amount > 0,
-          message: '金额必须大于 0',
-          trigger: ['input', 'blur']
-        }">
-          <n-input-number v-model:value="consumeForm.amount" :min="0.01" :precision="2" style="width: 100%" />
-        </n-form-item>
-        <n-form-item label="支付时间">
-          <n-date-picker v-model:formatted-value="consumeForm.payTime" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" clearable style="width: 100%" />
-        </n-form-item>
-        <n-form-item label="备注">
-          <n-input v-model:value="consumeForm.remark" type="textarea" :rows="2" placeholder="选填" />
-        </n-form-item>
-      </n-form>
+        </NFormItem>
+        <NFormItem label="消费类型">
+          <NSelect v-model:value="consumeForm.consumeType" :options="CONSUME_TYPE_OPTIONS" />
+        </NFormItem>
+        <NFormItem
+          label="金额(元)" required :rule="{
+            validator: () => consumeForm.amount > 0,
+            message: '金额必须大于 0',
+            trigger: ['input', 'blur']
+          }"
+        >
+          <NInputNumber v-model:value="consumeForm.amount" :min="0.01" :precision="2" style="width: 100%" />
+        </NFormItem>
+        <NFormItem label="支付时间">
+          <NDatePicker v-model:formatted-value="consumeForm.payTime" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" clearable style="width: 100%" />
+        </NFormItem>
+        <NFormItem label="备注">
+          <NInput v-model:value="consumeForm.remark" type="textarea" :rows="2" placeholder="选填" />
+        </NFormItem>
+      </NForm>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="consumeModalVisible = false">取消</n-button>
-          <n-button type="primary" :loading="consumeSaving" @click="submitConsume">保存</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="consumeModalVisible = false">取消</NButton>
+          <NButton type="primary" :loading="consumeSaving" @click="submitConsume">保存</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
   </div>
 </template>

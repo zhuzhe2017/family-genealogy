@@ -941,7 +941,7 @@ onMounted(() => {
       <NTabPane name="cloud" :tab="$t('page.systemSettings.cloudStorage')" />
       <NTabPane name="pay" :tab="$t('page.systemSettings.payConfig')" />
       <NTabPane v-if="canViewAi" name="ai" tab="AI 大模型" />
-      </NTabs>
+    </NTabs>
 
     <div v-if="loading && activeTab !== 'log'" class="mt-24px">
       <NSkeleton v-for="i in 5" :key="i" text style="margin-bottom: 12px" />
@@ -1450,8 +1450,8 @@ onMounted(() => {
                 :disabled="!canUpdateAi"
                 :type="aiModel.apiKeyMasked ? 'password' : 'text'"
                 :placeholder="aiModel.apiKeyMasked ? '********（已加密存储，点击清空后可重新输入）' : 'sk-xxx 或相应格式的 API Key'"
-                @focus="onAiKeyFocus"
                 show-password-on="click"
+                @focus="onAiKeyFocus"
               />
               <div class="mt-8px text-12px text-gray-500 leading-relaxed">
                 API Key 保存时将自动加密，数据库中不存储明文。修改时先点击输入框清空旧值再粘贴新 Key。

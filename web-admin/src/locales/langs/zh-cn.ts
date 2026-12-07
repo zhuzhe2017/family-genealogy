@@ -244,6 +244,7 @@ const local: App.I18n.Schema = {
     'mini-program_cultural-dict': '文化字典',
     'mini-program_family-invitation': '家族邀请',
     'mini-program_worship': '祭祀管理',
+    'mini-program_history-events': '历史事件',
     system: '系统管理',
     system_menu: '菜单管理',
     system_role: '角色管理',

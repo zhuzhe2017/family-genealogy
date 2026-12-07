@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, ref, reactive, onMounted } from 'vue';
-import type { DataTableColumn, FormInst } from 'naive-ui';
+import type { DataTableColumn, FormInst, FormRules } from 'naive-ui';
 import { useMessage, useDialog, NTag, NSelect, NSwitch, NButton, NSpace } from 'naive-ui';
 import { useAuth } from '@/hooks/business/auth';
 import {
@@ -159,7 +159,7 @@ const formData = reactive({
   status: 1
 });
 
-const formRules = {
+const formRules: FormRules = {
   category: [{ required: true, type: 'string', message: '请选择分类', trigger: 'change' }],
   dict_key: [{ required: true, message: '请输入词条关键字', trigger: 'blur' }],
   content: [{ required: true, message: '请输入释义内容', trigger: 'blur' }]

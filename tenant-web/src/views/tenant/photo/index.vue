@@ -137,7 +137,7 @@ async function submitForm() {
 }
 
 // 后端 updateContent 目前仅 event 有完整保障
-const canEdit = () => props.type === 'event';
+const _canEdit = () => props.type === 'event';
 
 async function load() {
   loading.value = true;
@@ -293,7 +293,7 @@ onMounted(load);
             <span v-if="row.isImage" class="detail-value">
               <img :src="String(row.value)" alt="图片" class="max-w-full rounded">
             </span>
-            <a v-else-if="row.isLink && row.value" :href="String(row.value)" target="_blank" rel="noreferrer" class="detail-value">
+            <a v-else-if="row.isLink && row.value" :href="String(row.value)" target="_blank" rel="noopener noreferrer" class="detail-value">
               查看文件
             </a>
             <span v-else class="detail-value">{{ row.value || '—' }}</span>

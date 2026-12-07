@@ -42,7 +42,7 @@ export class AiAssistantController {
   ) {
     return this.aiService.createSession({
       familyId,
-      userId: String(req.user!.id),
+      userId: String(req.user.id),
       contextType: body.contextType || 'general',
       title: body.title
     });
@@ -53,7 +53,7 @@ export class AiAssistantController {
     @Param('familyId', ParseIntPipe) familyId: number,
     @Req() req: AuthenticatedRequest
   ) {
-    return this.aiService.getSessionList(familyId, String(req.user!.id));
+    return this.aiService.getSessionList(familyId, String(req.user.id));
   }
 
   @Get(':familyId/session/:sessionId/messages')
@@ -62,7 +62,7 @@ export class AiAssistantController {
     @Param('sessionId') sidRaw: string | number,
     @Req() req: AuthenticatedRequest
   ) {
-    return this.aiService.getMessageHistory(String(sidRaw), familyId, String(req.user!.id));
+    return this.aiService.getMessageHistory(String(sidRaw), familyId, String(req.user.id));
   }
 
   @Delete(':familyId/session/:sessionId')
@@ -72,7 +72,7 @@ export class AiAssistantController {
     @Param('sessionId') sidRaw: string | number,
     @Req() req: AuthenticatedRequest
   ) {
-    await this.aiService.deleteSession(String(sidRaw), familyId, String(req.user!.id));
+    await this.aiService.deleteSession(String(sidRaw), familyId, String(req.user.id));
   }
 
   // ---------- AI 核心端点 ----------
@@ -87,7 +87,7 @@ export class AiAssistantController {
     return this.aiService.sendMessage({
       sessionId: body.sessionId,
       familyId,
-      userId: String(req.user!.id),
+      userId: String(req.user.id),
       question: body.question,
       historyRounds: body.historyRounds
     });
@@ -101,7 +101,7 @@ export class AiAssistantController {
     @Body(ValidationPipe) body: { text: string; maxWords?: number; documentId?: string }
   ) {
     return this.aiService.summarize({
-      familyId, userId: String(req.user!.id),
+      familyId, userId: String(req.user.id),
       text: body.text, maxWords: body.maxWords, documentId: body.documentId
     });
   }
@@ -114,7 +114,7 @@ export class AiAssistantController {
     @Body(ValidationPipe) body: { text: string }
   ) {
     return this.aiService.annotate({
-      familyId, userId: String(req.user!.id),
+      familyId, userId: String(req.user.id),
       text: body.text
     });
   }
@@ -125,7 +125,7 @@ export class AiAssistantController {
     @Req() req: AuthenticatedRequest,
     @Body(ValidationPipe) body: { text: string }
   ) {
-    return this.aiService.extractEntities(familyId, String(req.user!.id), body.text);
+    return this.aiService.extractEntities(familyId, String(req.user.id), body.text);
   }
 
   @Post(':familyId/relation')

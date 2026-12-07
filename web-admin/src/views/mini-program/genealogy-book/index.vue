@@ -3,8 +3,8 @@ import { h, ref, reactive, onMounted, computed } from 'vue';
 import type { DataTableColumn, FormInst } from 'naive-ui';
 import {
   useMessage, useDialog, NTag, NSwitch, NButton, NSpace, NSelect,
-  NFormItem, NInput, NInputNumber, NForm, NModal, NCard, NDescriptions, NDescriptionsItem,
-  NRadioGroup, NRadioButton, NAlert, NPopconfirm, NSpin
+  NFormItem, NInput, NInputNumber, NForm, NModal, NCard,
+  NRadioGroup, NRadioButton, NSpin
 } from 'naive-ui';
 import { useAuth } from '@/hooks/business/auth';
 import {
@@ -13,7 +13,7 @@ import {
   fetchDeleteGenealogyBook, fetchToggleGenealogyBookStatus,
   fetchGenealogyBookPreview, exportGenealogyBook, fetchGenealogyBookTemplates,
   type GenealogyBookItem, type TemplateInfo, type BookTemplate,
-  type BookPreviewResponse, type BookPreviewNode
+  type BookPreviewResponse
 } from '@/service/api';
 
 const message = useMessage();
@@ -45,8 +45,8 @@ const columns: DataTableColumn<GenealogyBookItem>[] = [
   {
     title: '模板', key: 'template', width: 110, align: 'center',
     render: row => {
-      const t = templates.value.find(t => t.key === row.template);
-      return h(NTag, { size: 'small', bordered: false }, { default: () => t?.name || row.template });
+      const tpl = templates.value.find(item => item.key === row.template);
+      return h(NTag, { size: 'small', bordered: false }, { default: () => tpl?.name || row.template });
     }
   },
   {

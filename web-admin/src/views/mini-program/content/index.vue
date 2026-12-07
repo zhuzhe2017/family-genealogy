@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, ref, reactive, computed, onMounted } from 'vue';
-import type { DataTableColumn, DataTableRowKey } from 'naive-ui';
+import type { DataTableColumn } from 'naive-ui';
 import { useMessage, useDialog, NButton, NSpace, NImage, NTag } from 'naive-ui';
 import {
   fetchContentList,

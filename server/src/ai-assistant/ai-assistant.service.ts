@@ -147,7 +147,7 @@ export class AiAssistantService {
       // 额度已在 consumeQuota 预扣，调用失败不回滚（简化实现）
       this.logger.error('[ai] llm call failed:', err);
       throw new HttpException(
-        (err as any)?.response?.data?.message || 'AI 服务暂时不可用，请稍后再试',
+        (err)?.response?.data?.message || 'AI 服务暂时不可用，请稍后再试',
         HttpStatus.BAD_GATEWAY
       );
     }
@@ -618,7 +618,7 @@ export class AiAssistantService {
   }
 
   /** 找两条链的最近公共祖先 */
-  private findLca(chainA: any[], chainB: any[]): any | null {
+  private findLca(chainA: any[], chainB: any[]): any {
     // chainA[0] = 始祖，chainA[last] = A 自己
     // 从后往前找 A 的祖先中出现在 B 链的第一个
     const bMap = new Map(chainB.map(c => [String(c.id), c]));

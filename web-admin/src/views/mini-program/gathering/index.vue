@@ -380,6 +380,9 @@ const regColumns: DataTableColumn<AdminRegistrationItem>[] = [
   { title: '备注', key: 'specialNeed', minWidth: 120, ellipsis: { tooltip: true }, render: row => row.specialNeed || '-' }
 ];
 
+// ===== 归档资料 =====
+const archives = ref<AdminArchiveItem[]>([]);
+
 function openDetail(id: number) {
   detailTab.value = 'info';
   showDetail.value = true;
@@ -426,7 +429,6 @@ function handleRegReset() {
 }
 
 // ===== 归档资料 =====
-const archives = ref<AdminArchiveItem[]>([]);
 const archiveModal = ref(false);
 const archiveSaving = ref(false);
 const archiveForm = reactive({ title: '', fileUrl: '', fileType: 'image', description: '' });
@@ -628,7 +630,7 @@ onMounted(() => {
     </NModal>
 
     <!-- 详情抽屉 -->
-    <NDrawer v-model:show="showDetail" :width="'min(92vw, 720px)'" :height="'100%'" placement="right">
+    <NDrawer v-model:show="showDetail" width="min(92vw, 720px)" height="100%" placement="right">
       <NDrawerContent title="聚会详情" closable>
         <NSpin :show="detailLoading">
           <div v-if="detail">
@@ -754,7 +756,7 @@ onMounted(() => {
                         :width="64"
                         :height="64"
                         object-fit="cover"
-                        :fallback-src="'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect fill=%22%23f0f0f0%22 width=%2240%22 height=%2240%22/%3E%3Ctext x=%2220%22 y=%2220%22 text-anchor=%22middle%22 dominant-baseline=%22central%22 fill=%22%23999%22 font-size=%2212%22%3E无%3C/text%3E%3C/svg%3E'"
+                        fallback-src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect fill=%22%23f0f0f0%22 width=%2240%22 height=%2240%22/%3E%3Ctext x=%2220%22 y=%2220%22 text-anchor=%22middle%22 dominant-baseline=%22central%22 fill=%22%23999%22 font-size=%2212%22%3E无%3C/text%3E%3C/svg%3E"
                       />
                       <div class="flex-1 min-w-0">
                         <div class="text-14px font-500 truncate">{{ item.title }}</div>

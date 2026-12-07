@@ -100,7 +100,7 @@ onMounted(async () => {
         <NList v-else hoverable clickable>
           <NListItem v-for="item in families" :key="item.familyId" @click="selectedId = item.familyId">
             <NSpace align="center" size="large" :class="{ 'opacity-60': selectedId && selectedId !== item.familyId }">
-              <NAvatar :src="item.logo" :fallback-src="'/logo.svg'" round />
+              <NAvatar :src="item.logo" fallback-src="/logo.svg" round />
               <div class="flex-1">
                 <div class="font-medium">{{ item.name }}</div>
                 <div class="text-gray-500 text-sm">{{ item.role === 'creator' ? '创建者' : '管理员' }}</div>
@@ -122,7 +122,7 @@ onMounted(async () => {
         <template v-if="hasFamily && familyName">
           <div class="flex-y-center justify-between mb-16px">
             <div class="flex-y-center gap-12px">
-              <NAvatar :src="overview.logo" :fallback-src="'/logo.svg'" round size="large" />
+              <NAvatar :src="overview.logo" fallback-src="/logo.svg" round size="large" />
               <div>
                 <h2 class="text-xl font-bold">{{ familyName }}</h2>
                 <span class="text-gray-500 text-sm">家族概况</span>

@@ -114,6 +114,15 @@ export const generatedRoutes: GeneratedRoute[] = [
         }
       },
       {
+        name: 'mini-program_cultural-dict',
+        path: '/mini-program/cultural-dict',
+        component: 'view.mini-program_cultural-dict',
+        meta: {
+          title: 'mini-program_cultural-dict',
+          i18nKey: 'route.mini-program_cultural-dict'
+        }
+      },
+      {
         name: 'mini-program_cultural-doc',
         path: '/mini-program/cultural-doc',
         component: 'view.mini-program_cultural-doc',
@@ -174,15 +183,6 @@ export const generatedRoutes: GeneratedRoute[] = [
         meta: {
           title: 'mini-program_generation-table',
           i18nKey: 'route.mini-program_generation-table'
-        }
-      },
-      {
-        name: 'mini-program_cultural-dict',
-        path: '/mini-program/cultural-dict',
-        component: 'view.mini-program_cultural-dict',
-        meta: {
-          title: 'mini-program_cultural-dict',
-          i18nKey: 'route.mini-program_cultural-dict'
         }
       },
       {

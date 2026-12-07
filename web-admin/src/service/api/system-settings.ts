@@ -22,6 +22,7 @@ export interface SystemConfigGroups {
   basic: SystemConfigItem[];
   security: SystemConfigItem[];
   log: SystemConfigItem[];
+  ai?: SystemConfigItem[];
 }
 
 /** 密码策略 */

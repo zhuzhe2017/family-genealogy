@@ -291,6 +291,11 @@ const formRules = computed<FormRules>(() => ({
     : []
 }));
 
+// ===== 同父同名唯一性校验（实时） =====
+const duplicateNameError = ref<string | null>(null);
+let duplicateCheckTimer: ReturnType<typeof setTimeout> | null = null;
+let fatherSearchTimer: ReturnType<typeof setTimeout> | null = null;
+
 function resetForm() {
   formData.name = '';
   formData.gender = 'male';
@@ -426,10 +431,6 @@ watch(() => formData.fatherId, async (newVal) => {
     loadMotherCandidates(selectedFamilyId.value, newVal)
   ]);
 });
-
-// ===== 同父同名唯一性校验（实时） =====
-const duplicateNameError = ref<string | null>(null);
-let duplicateCheckTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** 组件卸载时清理所有 pending 的防抖定时器，防止内存泄漏 */
 onBeforeUnmount(() => {
@@ -574,7 +575,6 @@ async function openFatherSearch() {
   await searchFatherCandidates();
 }
 
-let fatherSearchTimer: ReturnType<typeof setTimeout> | null = null;
 function onFatherKeywordInput(value: string) {
   fatherSearchKeyword.value = value;
   if (fatherSearchTimer) clearTimeout(fatherSearchTimer);
@@ -673,13 +673,6 @@ function confirmSelectFather() {
   selectedCandidateId.value = null;
   selectedCandidateMotherIndex.value = null;
   candidateMotherMap.value = {};
-}
-
-function selectFather(candidate: FatherCandidate) {
-  // 单击父亲行直接走联合选择流程：单配偶自动填充母亲，多配偶需先选母亲
-  onSelectCandidate(candidate).then(() => {
-    confirmSelectFather();
-  });
 }
 
 function clearFather() {

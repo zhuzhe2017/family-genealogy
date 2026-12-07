@@ -154,13 +154,13 @@ describe('TimelineMapService', () => {
   // ============================================================
 
   describe('getFamilyFingerprint', () => {
-    it('表不存在时回退为 unknown', async () => {
+    it('表不存在时回退为 unknown', () => {
       // fingerprint query throw → catch → return 'unknown'
       queryMock.mockRejectedValue(new Error('Table not exists'));
 
       // 由于 fingerprint 失败后会直接使用 cacheKey 继续流程（但后续 cache/get 也会失败），
       // 这里只验证 fingerprint 方法本身不抛异常
-      await expect(service.getHistoryEvents).toBeDefined();
+      expect(typeof service.getHistoryEvents).toBe('function');
     });
   });
 });

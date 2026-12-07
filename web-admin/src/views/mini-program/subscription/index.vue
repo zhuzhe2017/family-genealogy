@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { h, ref, reactive, onMounted } from 'vue';
 import type { DataTableColumn, FormInst } from 'naive-ui';
-import { useMessage, useDialog, NTag, NButton, NSpace, NSwitch, NSelect, NInputNumber, NForm, NFormItem, NInput, NCheckboxGroup, NCheckbox } from 'naive-ui';
+import { useMessage, NTag, NButton, NSpace, NSwitch, NSelect, NInputNumber, NForm, NFormItem, NInput, NCheckboxGroup, NCheckbox } from 'naive-ui';
 import { useAuth } from '@/hooks/business/auth';
 import {
   fetchAdminPlanList, fetchCreateAdminPlan, fetchUpdateAdminPlan,
@@ -13,7 +13,6 @@ import type {
 } from '@/service/api';
 
 const message = useMessage();
-const dialog = useDialog();
 const { hasAuth } = useAuth();
 
 /** 能力点选项（与后端 Capability 枚举一致） */
@@ -426,17 +425,17 @@ onMounted(() => {
 
 <template>
   <div class="min-h-500px">
-    <n-tabs type="line" animated>
+    <NTabs type="line" animated>
       <!-- 家族订阅 -->
-      <n-tab-pane name="families" tab="家族订阅">
-        <n-space class="mb-16px" wrap align="center">
-          <n-input v-model:value="subSearch.keyword" placeholder="家族名称" clearable style="width: 200px" @keyup.enter="handleSubSearch" />
-          <n-select v-model:value="subSearch.planCode" :options="planOptions" placeholder="套餐" clearable style="width: 140px" />
-          <n-select v-model:value="subSearch.status" :options="SUB_STATUS_OPTIONS.map(s => ({ label: s.label, value: s.value }))" placeholder="状态" clearable style="width: 120px" />
-          <n-button type="primary" @click="handleSubSearch">查询</n-button>
-          <n-button @click="handleSubReset">重置</n-button>
-        </n-space>
-        <n-data-table
+      <NTabPane name="families" tab="家族订阅">
+        <NSpace class="mb-16px" wrap align="center">
+          <NInput v-model:value="subSearch.keyword" placeholder="家族名称" clearable style="width: 200px" @keyup.enter="handleSubSearch" />
+          <NSelect v-model:value="subSearch.planCode" :options="planOptions" placeholder="套餐" clearable style="width: 140px" />
+          <NSelect v-model:value="subSearch.status" :options="SUB_STATUS_OPTIONS.map(s => ({ label: s.label, value: s.value }))" placeholder="状态" clearable style="width: 120px" />
+          <NButton type="primary" @click="handleSubSearch">查询</NButton>
+          <NButton @click="handleSubReset">重置</NButton>
+        </NSpace>
+        <NDataTable
           :columns="subColumns"
           :data="subTableData"
           :loading="subLoading"
@@ -445,18 +444,18 @@ onMounted(() => {
           @update:page="(p: number) => { subPagination.page = p; loadSubscriptions(); }"
           @update:page-size="(s: number) => { subPagination.pageSize = s; subPagination.page = 1; loadSubscriptions(); }"
         />
-      </n-tab-pane>
+      </NTabPane>
 
       <!-- 套餐管理 -->
-      <n-tab-pane name="plans" tab="套餐管理">
-        <n-space class="mb-16px" wrap align="center">
-          <n-input v-model:value="planSearch.keyword" placeholder="套餐名称/编码" clearable style="width: 200px" @keyup.enter="handlePlanSearch" />
-          <n-select v-model:value="planSearch.status" :options="PLAN_STATUS_OPTIONS" placeholder="状态" clearable style="width: 120px" />
-          <n-button type="primary" @click="handlePlanSearch">查询</n-button>
-          <n-button @click="handlePlanReset">重置</n-button>
-          <n-button v-if="hasAuth('system:subscription:create')" type="primary" @click="openPlanCreate">新增套餐</n-button>
-        </n-space>
-        <n-data-table
+      <NTabPane name="plans" tab="套餐管理">
+        <NSpace class="mb-16px" wrap align="center">
+          <NInput v-model:value="planSearch.keyword" placeholder="套餐名称/编码" clearable style="width: 200px" @keyup.enter="handlePlanSearch" />
+          <NSelect v-model:value="planSearch.status" :options="PLAN_STATUS_OPTIONS" placeholder="状态" clearable style="width: 120px" />
+          <NButton type="primary" @click="handlePlanSearch">查询</NButton>
+          <NButton @click="handlePlanReset">重置</NButton>
+          <NButton v-if="hasAuth('system:subscription:create')" type="primary" @click="openPlanCreate">新增套餐</NButton>
+        </NSpace>
+        <NDataTable
           :columns="planColumns"
           :data="planTableData"
           :loading="planLoading"
@@ -465,18 +464,18 @@ onMounted(() => {
           @update:page="(p: number) => { planPagination.page = p; loadPlans(); }"
           @update:page-size="(s: number) => { planPagination.pageSize = s; planPagination.page = 1; loadPlans(); }"
         />
-      </n-tab-pane>
+      </NTabPane>
 
       <!-- 订单记录 -->
-      <n-tab-pane name="orders" tab="订单记录">
-        <n-space class="mb-16px" wrap align="center">
-          <n-input v-model:value="orderSearch.keyword" placeholder="订单号/家族/用户" clearable style="width: 200px" @keyup.enter="handleOrderSearch" />
-          <n-input v-model:value="orderSearch.familyId" placeholder="家族ID" clearable style="width: 110px" @keyup.enter="handleOrderSearch" />
-          <n-select v-model:value="orderSearch.status" :options="ORDER_STATUS_OPTIONS.map(s => ({ label: s.label, value: s.value }))" placeholder="状态" clearable style="width: 120px" />
-          <n-button type="primary" @click="handleOrderSearch">查询</n-button>
-          <n-button @click="handleOrderReset">重置</n-button>
-        </n-space>
-        <n-data-table
+      <NTabPane name="orders" tab="订单记录">
+        <NSpace class="mb-16px" wrap align="center">
+          <NInput v-model:value="orderSearch.keyword" placeholder="订单号/家族/用户" clearable style="width: 200px" @keyup.enter="handleOrderSearch" />
+          <NInput v-model:value="orderSearch.familyId" placeholder="家族ID" clearable style="width: 110px" @keyup.enter="handleOrderSearch" />
+          <NSelect v-model:value="orderSearch.status" :options="ORDER_STATUS_OPTIONS.map(s => ({ label: s.label, value: s.value }))" placeholder="状态" clearable style="width: 120px" />
+          <NButton type="primary" @click="handleOrderSearch">查询</NButton>
+          <NButton @click="handleOrderReset">重置</NButton>
+        </NSpace>
+        <NDataTable
           :columns="orderColumns"
           :data="orderTableData"
           :loading="orderLoading"
@@ -485,108 +484,108 @@ onMounted(() => {
           @update:page="(p: number) => { orderPagination.page = p; loadOrders(); }"
           @update:page-size="(s: number) => { orderPagination.pageSize = s; orderPagination.page = 1; loadOrders(); }"
         />
-      </n-tab-pane>
-    </n-tabs>
+      </NTabPane>
+    </NTabs>
 
     <!-- 开通/升级订阅 -->
-    <n-modal v-model:show="activateVisible" preset="card" title="开通 / 升级订阅" style="width: 460px">
-      <n-form ref="activateFormRef" :model="activateForm" label-placement="left" label-width="90px">
-        <n-form-item label="家族">
+    <NModal v-model:show="activateVisible" preset="card" title="开通 / 升级订阅" style="width: 460px">
+      <NForm ref="activateFormRef" :model="activateForm" label-placement="left" label-width="90px">
+        <NFormItem label="家族">
           <span>{{ activateForm.familyName }}（ID: {{ activateForm.familyId }}）</span>
-        </n-form-item>
-        <n-form-item label="套餐" required>
-          <n-select v-model:value="activateForm.planCode" :options="planOptions" />
-        </n-form-item>
-        <n-form-item label="时长">
-          <n-select v-model:value="activateForm.months" :options="[12, 24, 36].map(m => ({ label: `${m}个月`, value: m }))" />
-        </n-form-item>
-        <n-form-item label="支付人ID">
-          <n-input v-model:value="activateForm.ownerUserId" placeholder="可选，默认留空（后台开通）" />
-        </n-form-item>
-      </n-form>
+        </NFormItem>
+        <NFormItem label="套餐" required>
+          <NSelect v-model:value="activateForm.planCode" :options="planOptions" />
+        </NFormItem>
+        <NFormItem label="时长">
+          <NSelect v-model:value="activateForm.months" :options="[12, 24, 36].map(m => ({ label: `${m}个月`, value: m }))" />
+        </NFormItem>
+        <NFormItem label="支付人ID">
+          <NInput v-model:value="activateForm.ownerUserId" placeholder="可选，默认留空（后台开通）" />
+        </NFormItem>
+      </NForm>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="activateVisible = false">取消</n-button>
-          <n-button type="primary" :loading="activateSaving" @click="submitActivate">确认开通</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="activateVisible = false">取消</NButton>
+          <NButton type="primary" :loading="activateSaving" @click="submitActivate">确认开通</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
 
     <!-- 冻结订阅 -->
-    <n-modal v-model:show="freezeVisible" preset="card" title="冻结订阅" style="width: 460px">
+    <NModal v-model:show="freezeVisible" preset="card" title="冻结订阅" style="width: 460px">
       <p class="mb-16px">冻结后「{{ freezeForm.familyName }}」当前周期内权益保留，周期结束后数据只读。</p>
-      <n-input v-model:value="freezeForm.reason" type="textarea" placeholder="冻结原因（可选）" :rows="3" />
+      <NInput v-model:value="freezeForm.reason" type="textarea" placeholder="冻结原因（可选）" :rows="3" />
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="freezeVisible = false">取消</n-button>
-          <n-button type="error" :loading="freezeSaving" @click="submitFreeze">确认冻结</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="freezeVisible = false">取消</NButton>
+          <NButton type="error" :loading="freezeSaving" @click="submitFreeze">确认冻结</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
 
     <!-- 订单退款 -->
-    <n-modal v-model:show="refundVisible" preset="card" title="订单退款" style="width: 460px">
+    <NModal v-model:show="refundVisible" preset="card" title="订单退款" style="width: 460px">
       <p class="mb-16px">
         将为「{{ refundForm.familyName }}」的订单 <b>{{ refundForm.orderNo }}</b> 退款
         <b>¥{{ refundForm.amount.toFixed(2) }}</b>，退款后该家族订阅将取消（权益降级冻结）。
       </p>
-      <n-input v-model:value="refundForm.reason" type="textarea" placeholder="退款原因（可选）" :rows="3" />
+      <NInput v-model:value="refundForm.reason" type="textarea" placeholder="退款原因（可选）" :rows="3" />
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="refundVisible = false">取消</n-button>
-          <n-button type="error" :loading="refundSaving" @click="submitRefund">确认退款</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="refundVisible = false">取消</NButton>
+          <NButton type="error" :loading="refundSaving" @click="submitRefund">确认退款</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
 
     <!-- 新增/编辑套餐 -->
-    <n-modal v-model:show="planVisible" preset="card" :title="planIsEdit ? '编辑套餐' : '新增套餐'" style="width: 620px">
-      <n-form ref="planFormRef" :model="planForm" label-placement="left" label-width="110px">
-        <n-form-item label="套餐编码" required>
-          <n-input v-model:value="planForm.code" :disabled="planIsEdit" placeholder="如 family / premium" />
-        </n-form-item>
-        <n-form-item label="套餐名称" required>
-          <n-input v-model:value="planForm.name" placeholder="如 家族版" />
-        </n-form-item>
-        <n-form-item label="价格（元/年）">
-          <n-input-number v-model:value="planForm.priceAnnual" :min="0" :step="1" style="width: 180px" />
-        </n-form-item>
-        <n-form-item label="存储上限（MB）">
-          <n-input-number v-model:value="planForm.storageLimitMb" :min="0" :step="1024" style="width: 180px" />
+    <NModal v-model:show="planVisible" preset="card" :title="planIsEdit ? '编辑套餐' : '新增套餐'" style="width: 620px">
+      <NForm ref="planFormRef" :model="planForm" label-placement="left" label-width="110px">
+        <NFormItem label="套餐编码" required>
+          <NInput v-model:value="planForm.code" :disabled="planIsEdit" placeholder="如 family / premium" />
+        </NFormItem>
+        <NFormItem label="套餐名称" required>
+          <NInput v-model:value="planForm.name" placeholder="如 家族版" />
+        </NFormItem>
+        <NFormItem label="价格（元/年）">
+          <NInputNumber v-model:value="planForm.priceAnnual" :min="0" :step="1" style="width: 180px" />
+        </NFormItem>
+        <NFormItem label="存储上限（MB）">
+          <NInputNumber v-model:value="planForm.storageLimitMb" :min="0" :step="1024" style="width: 180px" />
           <span class="ml-8px text-#999">0 表示不限</span>
-        </n-form-item>
-        <n-form-item label="AI修复额度">
-          <n-input-number v-model:value="planForm.aiRestoreQuota" :min="0" style="width: 180px" />
+        </NFormItem>
+        <NFormItem label="AI修复额度">
+          <NInputNumber v-model:value="planForm.aiRestoreQuota" :min="0" style="width: 180px" />
           <span class="ml-8px text-#999">张/年，0 表示不含</span>
-        </n-form-item>
-        <n-form-item label="祭祀额度">
-          <n-input-number v-model:value="planForm.worshipProQuota" :min="0" style="width: 180px" />
+        </NFormItem>
+        <NFormItem label="祭祀额度">
+          <NInputNumber v-model:value="planForm.worshipProQuota" :min="0" style="width: 180px" />
           <span class="ml-8px text-#999">次/年，0 表示不含，999 表示不限</span>
-        </n-form-item>
-        <n-form-item label="能力点">
-          <n-checkbox-group v-model:value="planForm.capabilities">
-            <n-space wrap>
-              <n-checkbox v-for="opt in CAPABILITY_OPTIONS" :key="opt.value" :value="opt.value" :label="opt.label" />
-            </n-space>
-          </n-checkbox-group>
-        </n-form-item>
-        <n-form-item label="排序">
-          <n-input-number v-model:value="planForm.sortOrder" :min="0" style="width: 120px" />
-        </n-form-item>
-        <n-form-item label="状态">
-          <n-switch v-model:value="planForm.status" :checked-value="1" :unchecked-value="0">
+        </NFormItem>
+        <NFormItem label="能力点">
+          <NCheckboxGroup v-model:value="planForm.capabilities">
+            <NSpace wrap>
+              <NCheckbox v-for="opt in CAPABILITY_OPTIONS" :key="opt.value" :value="opt.value" :label="opt.label" />
+            </NSpace>
+          </NCheckboxGroup>
+        </NFormItem>
+        <NFormItem label="排序">
+          <NInputNumber v-model:value="planForm.sortOrder" :min="0" style="width: 120px" />
+        </NFormItem>
+        <NFormItem label="状态">
+          <NSwitch v-model:value="planForm.status" :checked-value="1" :unchecked-value="0">
             <template #checked>启用</template>
             <template #unchecked>停用</template>
-          </n-switch>
-        </n-form-item>
-      </n-form>
+          </NSwitch>
+        </NFormItem>
+      </NForm>
       <template #footer>
-        <n-space justify="end">
-          <n-button @click="planVisible = false">取消</n-button>
-          <n-button type="primary" :loading="planSaving" @click="submitPlan">保存</n-button>
-        </n-space>
+        <NSpace justify="end">
+          <NButton @click="planVisible = false">取消</NButton>
+          <NButton type="primary" :loading="planSaving" @click="submitPlan">保存</NButton>
+        </NSpace>
       </template>
-    </n-modal>
+    </NModal>
   </div>
 </template>
 

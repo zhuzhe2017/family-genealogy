@@ -27,7 +27,9 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   size: 120,
-  maxSize: 5
+  maxSize: 5,
+  minWidth: 0,
+  minHeight: 0
 });
 
 const emit = defineEmits<{

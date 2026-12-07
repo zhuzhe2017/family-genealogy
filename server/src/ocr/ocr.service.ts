@@ -128,7 +128,7 @@ export class OcrService {
     let buffer: Buffer;
     if (sourceType === 'path') {
       const fs = await import('fs');
-      buffer = fs.readFileSync(input as string);
+      buffer = fs.readFileSync(input);
     } else {
       buffer = input as Buffer;
     }
@@ -371,7 +371,7 @@ export class OcrService {
       const lines = (res.TextDetections || []).map((d: any) => d.DetectedText).filter(Boolean);
       return this.successOcr(text, lines, 'tencent');
     } catch (err) {
-      return this.failOcr('腾讯云 OCR 调用失败：' + (err as any)?.message, 5002);
+      return this.failOcr('腾讯云 OCR 调用失败：' + (err)?.message, 5002);
     }
   }
 
@@ -415,16 +415,16 @@ export class OcrService {
   /** 从 AI 回复中稳健提取 JSON（兼容 ```json 包裹 / 纯 JSON / 数组 / 对象包数组） */
   private extractJson(text: string): any[] | null {
     // 尝试直接 JSON.parse
-    try { return JSON.parse(text); } catch {}
+    try { return JSON.parse(text); } catch { /* ignore parse error */ }
     // 尝试提取 ```json ... ``` 块
     const codeBlock = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
     if (codeBlock) {
-      try { return JSON.parse(codeBlock[1].trim()); } catch {}
+      try { return JSON.parse(codeBlock[1].trim()); } catch { /* ignore parse error */ }
     }
     // 尝试找到 [ ... ] 数组
     const arrayMatch = text.match(/\[[\s\S]*\]/);
     if (arrayMatch) {
-      try { return JSON.parse(arrayMatch[0]); } catch {}
+      try { return JSON.parse(arrayMatch[0]); } catch { /* ignore parse error */ }
     }
     return null;
   }
@@ -463,7 +463,7 @@ export class OcrService {
   // 内部：缓存（ocr_result_cache 表）
   // =================================================================
 
-  private async getCachedOcr(hash: string): Promise<any | null> {
+  private async getCachedOcr(hash: string): Promise<any> {
     try {
       const [rows] = await this.dataSource.query<any[]>(
         `SELECT * FROM \`ocr_result_cache\` WHERE \`content_hash\` = ? AND \`cache_type\` = 'ocr' AND \`expire_time\` > NOW() LIMIT 1`,
@@ -482,7 +482,7 @@ export class OcrService {
       );
     } catch (err) { this.logger.warn('[ocr] cache write failed:', err); }
   }
-  private async getCachedStructure(hash: string): Promise<any | null> {
+  private async getCachedStructure(hash: string): Promise<any> {
     try {
       const [rows] = await this.dataSource.query<any[]>(
         `SELECT * FROM \`ocr_result_cache\` WHERE \`content_hash\` = ? AND \`cache_type\` = 'structure' AND \`expire_time\` > NOW() LIMIT 1`,
@@ -522,7 +522,7 @@ export class OcrService {
           try {
             const text = Buffer.concat(chunks).toString('utf8');
             resolve(JSON.parse(text));
-          } catch (err) { reject(err); }
+          } catch (err) { reject(err instanceof Error ? err : new Error(String(err))); }
         });
       });
       req.on('error', reject);

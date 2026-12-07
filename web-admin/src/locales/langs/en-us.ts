@@ -248,6 +248,7 @@ const local: App.I18n.Schema = {
     'mini-program_cultural-dict': 'Cultural Dictionary',
     'mini-program_family-invitation': 'Family Invitation',
     'mini-program_worship': 'Worship Management',
+    'mini-program_history-events': 'History Events',
     system: 'System',
     system_menu: 'Menu Management',
     system_role: 'Role Management',

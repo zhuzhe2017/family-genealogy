@@ -230,7 +230,7 @@ export class TimelineMapService {
     for (const row of rows) {
       const gen = Number(row.generation || 0);
       if (!byGen.has(gen)) byGen.set(gen, []);
-      byGen.get(gen)!.push(row);
+      byGen.get(gen).push(row);
     }
 
     const out: GenerationGeo[] = [];
@@ -239,7 +239,7 @@ export class TimelineMapService {
       for (const m of members) {
         const key = m.place_name || `${m.latitude},${m.longitude}`;
         if (!placeMap.has(key)) placeMap.set(key, { latSum: 0, lngSum: 0, count: 0 });
-        const p = placeMap.get(key)!;
+        const p = placeMap.get(key);
         p.latSum += Number(m.latitude);
         p.lngSum += Number(m.longitude);
         p.count++;
@@ -318,7 +318,7 @@ export class TimelineMapService {
       };
       points.push(p);
       if (!genMap.has(gen)) genMap.set(gen, []);
-      genMap.get(gen)!.push(p);
+      genMap.get(gen).push(p);
     }
 
     // 标记迁徙点：同代中心点与上一代差距 > 0.5°（约 50km）
@@ -342,8 +342,8 @@ export class TimelineMapService {
     const routes: MigrationRoute[] = [];
     const sortedGens = [...genMap.keys()].sort((a, b) => a - b);
     for (let i = 0; i < sortedGens.length - 1; i++) {
-      const fromPoints = genMap.get(sortedGens[i])!;
-      const toPoints = genMap.get(sortedGens[i + 1])!;
+      const fromPoints = genMap.get(sortedGens[i]);
+      const toPoints = genMap.get(sortedGens[i + 1]);
       if (fromPoints.length > 0 && toPoints.length > 0) {
         routes.push({ from: fromPoints[0], to: toPoints[0] });
       }
@@ -402,8 +402,8 @@ export class TimelineMapService {
     // 2. 表有数据 → 直接用；表空/表不存在 → 过滤常量
     let out = dbEvents ?? [...HISTORY_TIMELINE];
     if (!dbEvents) {
-      if (yearRange?.start !== undefined) out = out.filter(e => e.year >= yearRange.start!);
-      if (yearRange?.end !== undefined)   out = out.filter(e => e.year <= yearRange.end!);
+      if (yearRange?.start !== undefined) out = out.filter(e => e.year >= yearRange.start);
+      if (yearRange?.end !== undefined)   out = out.filter(e => e.year <= yearRange.end);
       if (categories && categories.length > 0) out = out.filter(e => categories.includes(e.category));
       out = out.sort((a, b) => a.year - b.year);
     }

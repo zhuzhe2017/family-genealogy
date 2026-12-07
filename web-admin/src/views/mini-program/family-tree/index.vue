@@ -156,7 +156,6 @@ async function renderTree() {
     return;
   }
 
-  const isLargeTree = members.value.length > 300;
 // 初次加载只展示前 INITIAL_GENERATIONS 代，其余折叠，点击节点展开
 const INITIAL_GENERATIONS = 5;
 
@@ -172,6 +171,9 @@ const INITIAL_GENERATIONS = 5;
       .attr('height', '100%')
       .attr('viewBox', [0, 0, width, height]);
 
+    // 主容器
+    const g = svg.append('g');
+
     // 创建缩放行为
     zoomBehavior = d3
       .zoom<SVGSVGElement, unknown>()
@@ -181,9 +183,6 @@ const INITIAL_GENERATIONS = 5;
       });
 
     svg.call(zoomBehavior);
-
-    // 主容器
-    const g = svg.append('g');
 
     // 创建层级布局
     const root = d3.hierarchy(data) as TreeHierarchyNode;
@@ -201,7 +200,7 @@ const INITIAL_GENERATIONS = 5;
     treeLayout(root);
 
     // 绘制连线（折线：父节点垂直向下，再水平连接到子节点）
-    const link = g
+    g
       .selectAll('.link')
       .data(root.links())
       .enter()
@@ -285,7 +284,7 @@ const INITIAL_GENERATIONS = 5;
     }
 
     // 更新函数（用于折叠/展开）
-    function update(source: TreeHierarchyNode) {
+    function update(_source: TreeHierarchyNode) {
       if (!svg) return;
 
       // 重新计算布局

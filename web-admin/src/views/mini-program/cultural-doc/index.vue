@@ -2,27 +2,25 @@
 import { h, ref, reactive, onMounted, computed } from 'vue';
 import type { DataTableColumn, FormInst } from 'naive-ui';
 import {
-  useMessage, useDialog, NTag, NButton, NSpace, NSelect, NInput, NInputNumber,
+  useMessage, NTag, NButton, NSpace, NSelect, NInput, NInputNumber,
   NFormItem, NForm, NModal, NCard, NTabs, NTabPane, NAlert, NPopconfirm,
-  NSwitch, NUpload, NImage, NEmpty, NSpin
+  NImage, NEmpty, NSpin
 } from 'naive-ui';
-import type { UploadFileInfo } from 'naive-ui';
 import { useAuth } from '@/hooks/business/auth';
 import { fetchAllFamilies } from '@/service/api/family';
 import {
-  fetchCulturalDocList, fetchCulturalDocById,
+  fetchCulturalDocList,
   fetchCreateCulturalDoc, fetchUpdateCulturalDoc, fetchDeleteCulturalDoc,
   fetchCulturalDocPages, fetchUploadCulturalDocPages,
-  fetchPublicDocList, fetchPublicDocById,
+  fetchPublicDocList,
   fetchCreatePublicDoc, fetchUpdatePublicDoc, fetchDeletePublicDoc,
   fetchUploadPublicDocPages,
-  type CulturalDocItem, type CreateCulturalDocData, type UpdateCulturalDocData,
+  type CulturalDocItem, type CreateCulturalDocData,
   type DocPageItem, type DocumentType,
   DOCUMENT_TYPE_OPTIONS
 } from '@/service/api';
 
 const message = useMessage();
-const dialog = useDialog();
 const { hasAuth } = useAuth();
 
 // ========== Tab 状态 ==========
@@ -161,10 +159,6 @@ function handlePageChange(page: number) {
 }
 function handlePageSizeChange(size: number) {
   pagination.pageSize = size;
-  pagination.page = 1;
-  loadData();
-}
-function handleTabChange() {
   pagination.page = 1;
   loadData();
 }
@@ -517,7 +511,9 @@ onMounted(() => {
               size="tiny" type="error" :bordered="false"
               quaternary
               @click="removePage(idx)"
-            >删除</NButton>
+            >
+              删除
+            </NButton>
           </div>
         </NSpin>
       </div>

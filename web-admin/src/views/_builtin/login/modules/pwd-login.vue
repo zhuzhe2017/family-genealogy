@@ -128,6 +128,7 @@ async function handleAccountLogin(account: Account) {
           :title="$t('page.login.common.refreshCaptcha')"
           @click="refreshCaptcha"
         >
+          <!-- eslint-disable-next-line vue/no-v-html -- 后端可信 SVG 验证码 -->
           <div v-if="captcha" class="captcha-svg" v-html="captcha.svg" />
           <span v-else class="text-12px text-#999">{{ $t('page.login.common.loading') }}</span>
         </div>

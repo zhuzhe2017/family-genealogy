@@ -361,7 +361,7 @@ export class CulturalDocumentService {
       if (node.parentId === 0 || !map.has(node.parentId)) {
         roots.push(node);
       } else {
-        const parent = map.get(node.parentId)!;
+        const parent = map.get(node.parentId);
         parent.children.push(node);
       }
     });
