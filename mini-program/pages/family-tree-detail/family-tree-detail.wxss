@@ -211,11 +211,11 @@
   box-shadow: 0 0 0 2px #8B1A1A, 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
-/* 首字头像（圆心 x+20,y+28，r13） */
+/* 首字头像（紧凑版：top 从 15→8，适应 NODE_H=62） */
 .tree-node-avatar {
   position: absolute;
   left: 7px;
-  top: 15px;
+  top: 8px;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -233,16 +233,16 @@
   background: #FF6B9D;
 }
 
-/* 名字（左上，可截断）+ 字辈标签 */
+/* 名字（紧凑版：top 从 10→4，line-height 从 14→12）+ 字辈标签 */
 .tree-node-name {
   position: absolute;
   left: 38px;
   right: 5px;
-  top: 10px;
+  top: 4px;
   font-size: 11px;
   font-weight: bold;
   color: #333333;
-  line-height: 14px;
+  line-height: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -251,12 +251,12 @@
 .tree-node-tag {
   position: absolute;
   left: 38px;
-  top: 38px;
+  top: 20px;
   max-width: 60px;
   box-sizing: border-box;
   padding: 0 4px;
-  height: 12px;
-  line-height: 12px;
+  height: 10px;
+  line-height: 10px;
   font-size: 8px;
   color: #7A6A56;
   background: #EFE7DA;
@@ -281,12 +281,12 @@
   border-radius: 6px;
 }
 
-/* 配偶信息行：与主成员信息视觉区分（更小字号、灰色、前缀标签） */
+/* 配偶信息行（紧凑版：top 从 56→30，紧贴字辈标签下方） */
 .tree-node-spouse-list {
   position: absolute;
   left: 40px;
   right: 5px;
-  top: 56px;
+  top: 30px;
   display: flex;
   flex-direction: column;
   gap: 1px;

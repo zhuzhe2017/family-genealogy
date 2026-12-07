@@ -13,7 +13,8 @@ Page({
     hasMore: true,
     keyword: '',
     empty: false,
-    stats: null
+    stats: null,
+    activeIdx: -1        // 当前展开卡片下标；-1 表示全部收起（风琴手互斥模式）
   },
 
   onLoad: function (query) {
@@ -80,29 +81,31 @@ Page({
 
     return api.generationTable.getList(params).then(res => {
       const data = res.data || res || { list: [], total: 0 };
-      // 注入 expanded 字段：默认收起
-      const decorated = (data.list || []).map(item => ({ ...item, expanded: false }));
-      const newList = reset ? decorated : this.data.list.concat(decorated);
+      const newList = reset ? (data.list || []) : this.data.list.concat(data.list || []);
       const total = data.total || 0;
 
-      this.setData({
+      // reset 时重置 activeIdx（全部收起）；分页加载时保持不变
+      const patch = {
         list: newList,
         page: page + 1,
         hasMore: newList.length < total,
         loading: false,
         empty: newList.length === 0
-      });
+      };
+      if (reset) patch.activeIdx = -1;
+
+      this.setData(patch);
     }).catch(() => {
       this.setData({ loading: false });
       if (reset) this.setData({ empty: true });
     });
   },
 
-  // ============ 展开/收起 ============
+  // ============ 展开/收起（风琴手互斥：同一时刻最多一个展开） ============
   onToggleItem: function (e) {
     const idx = Number(e.currentTarget.dataset.idx);
-    const key = 'list[' + idx + '].expanded';
-    this.setData({ [key]: !this.data.list[idx].expanded });
+    // 点自己 → 收起；点别的 → 展开新的（旧的自动收起）
+    this.setData({ activeIdx: this.data.activeIdx === idx ? -1 : idx });
   },
 
   // ============ 复制字辈 ============

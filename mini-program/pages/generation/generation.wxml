@@ -53,8 +53,9 @@
     <view
       wx:for="{{list}}"
       wx:key="id"
+      wx:for-index="cardIdx"
       class="gen-card"
-      data-idx="{{idx}}"
+      data-idx="{{cardIdx}}"
       bindtap="onToggleItem"
     >
       <!-- 头部 -->
@@ -63,11 +64,11 @@
           <text class="gen-surname">{{item.surname}}</text>
           <text wx:if="{{item.founder}}" class="gen-founder">· {{item.founder}}</text>
         </view>
-        <view class="item-arrow {{item.expanded ? 'open' : ''}}">›</view>
+        <view class="item-arrow {{activeIdx === cardIdx ? 'open' : ''}}">›</view>
       </view>
 
       <!-- 字辈序列（默认只显示第一行，展开后全部显示） -->
-      <view wx:if="{{item.generation_sequence && item.generation_sequence.length > 0}}" class="gen-seq {{item.expanded ? 'expanded' : ''}}">
+      <view wx:if="{{item.generation_sequence && item.generation_sequence.length > 0}}" class="gen-seq {{activeIdx === cardIdx ? 'expanded' : ''}}">
         <view
           wx:for="{{item.generation_sequence}}"
           wx:for-item="ch"
@@ -81,14 +82,14 @@
           <text class="gen-text">{{ch}}</text>
         </view>
         <!-- 未展开时，底部渐变蒙层提示"可展开" -->
-        <view wx:if="{{!item.expanded}}" class="seq-fade" catchtap="onToggleItem" data-idx="{{idx}}"></view>
+        <view wx:if="{{!activeIdx === cardIdx}}" class="seq-fade" catchtap="onToggleItem" data-idx="{{cardIdx}}"></view>
       </view>
 
       <!-- 无字辈提示 -->
       <view wx:else class="no-gen">该支系暂无字辈记录</view>
 
       <!-- 展开详情 -->
-      <view wx:if="{{item.expanded}}" class="gen-detail">
+      <view wx:if="{{activeIdx === cardIdx}}" class="gen-detail">
         <view wx:if="{{item.common_regions && item.common_regions.length > 0}}" class="gen-regions">
           <text class="regions-label">分布地区：</text>
           <text
