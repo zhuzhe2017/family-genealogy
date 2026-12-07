@@ -711,6 +711,8 @@ INSERT IGNORE INTO `sys_permission` (`name`, `code`, `status`) VALUES
 ('家族新增', 'system:family:create', 1),
 ('家族编辑', 'system:family:update', 1),
 ('家族删除', 'system:family:delete', 1),
+('家族导出', 'system:family:export', 1),
+('家族导入', 'system:family:import', 1),
 ('管理员查询', 'system:admin:list', 1),
 ('管理员新增', 'system:admin:create', 1),
 ('管理员编辑', 'system:admin:update', 1),
