@@ -2,7 +2,6 @@ version: '1.0'
 name: family-genealogy-cicd
 displayName: 数字家谱 CI/CD
 
-# 触发条件
 triggers:
   push:
     branches:
@@ -25,42 +24,24 @@ stages:
     strategy: fast
     trigger: auto
     steps:
+
       - step: build@nodejs
         name: server-ci
         displayName: 后端 CI
-        nodeVersion: 20.19.6
         commands:
-          - node -v && npm -v
-          - npm install -g pnpm@10 --registry=https://registry.npmmirror.com
-          - pnpm -v
-          - cd server && pnpm install --no-frozen-lockfile --registry=https://registry.npmmirror.com
-          - cd server && pnpm lint
-          - cd server && pnpm test
-          - cd server && pnpm build
+          - bash -c 'set -e; rm -rf /root/.nvm/versions/node/* /usr/local/bin/node /usr/local/bin/npm; curl -fsSL https://npmmirror.com/mirrors/node/v20.19.6/node-v20.19.6-linux-x64.tar.xz | tar -xJ -C /opt; ln -sf /opt/node-v20.19.6-linux-x64/bin/node /usr/local/bin/node; ln -sf /opt/node-v20.19.6-linux-x64/bin/npm /usr/local/bin/npm; ln -sf /opt/node-v20.19.6-linux-x64/bin/npx /usr/local/bin/npx; export PATH=/opt/node-v20.19.6-linux-x64/bin:$PATH; node -v; npm -v; npm install -g pnpm@10 --registry=https://registry.npmmirror.com; pnpm -v; cd server; pnpm install --no-frozen-lockfile --registry=https://registry.npmmirror.com; pnpm lint; pnpm test; pnpm build'
 
       - step: build@nodejs
         name: web-admin-ci
         displayName: web-admin CI
-        nodeVersion: 20.19.6
         commands:
-          - node -v && npm -v
-          - npm install -g pnpm@10 --registry=https://registry.npmmirror.com
-          - pnpm -v
-          - cd web-admin && pnpm install --no-frozen-lockfile --registry=https://registry.npmmirror.com
-          - cd web-admin && pnpm lint
-          - cd web-admin && pnpm build
+          - bash -c 'set -e; rm -rf /root/.nvm/versions/node/* /usr/local/bin/node /usr/local/bin/npm; curl -fsSL https://npmmirror.com/mirrors/node/v20.19.6/node-v20.19.6-linux-x64.tar.xz | tar -xJ -C /opt; ln -sf /opt/node-v20.19.6-linux-x64/bin/node /usr/local/bin/node; ln -sf /opt/node-v20.19.6-linux-x64/bin/npm /usr/local/bin/npm; ln -sf /opt/node-v20.19.6-linux-x64/bin/npx /usr/local/bin/npx; export PATH=/opt/node-v20.19.6-linux-x64/bin:$PATH; node -v; npm -v; npm install -g pnpm@10 --registry=https://registry.npmmirror.com; pnpm -v; cd web-admin; pnpm install --no-frozen-lockfile --registry=https://registry.npmmirror.com; pnpm lint; pnpm build'
 
       - step: build@nodejs
         name: tenant-web-ci
         displayName: tenant-web CI
-        nodeVersion: 20.19.6
         commands:
-          - node -v && npm -v
-          - npm install -g pnpm@10 --registry=https://registry.npmmirror.com
-          - pnpm -v
-          - cd tenant-web && pnpm install --no-frozen-lockfile --registry=https://registry.npmmirror.com
-          - cd tenant-web && pnpm lint
-          - cd tenant-web && pnpm build
+          - bash -c 'set -e; rm -rf /root/.nvm/versions/node/* /usr/local/bin/node /usr/local/bin/npm; curl -fsSL https://npmmirror.com/mirrors/node/v20.19.6/node-v20.19.6-linux-x64.tar.xz | tar -xJ -C /opt; ln -sf /opt/node-v20.19.6-linux-x64/bin/node /usr/local/bin/node; ln -sf /opt/node-v20.19.6-linux-x64/bin/npm /usr/local/bin/npm; ln -sf /opt/node-v20.19.6-linux-x64/bin/npx /usr/local/bin/npx; export PATH=/opt/node-v20.19.6-linux-x64/bin:$PATH; node -v; npm -v; npm install -g pnpm@10 --registry=https://registry.npmmirror.com; pnpm -v; cd tenant-web; pnpm install --no-frozen-lockfile --registry=https://registry.npmmirror.com; pnpm lint; pnpm build'
 
   - stage:
     name: deploy
@@ -68,20 +49,15 @@ stages:
     strategy: fast
     trigger: manual
     steps:
+
       - step: build@nodejs
         name: deploy-backend
         displayName: SSH 部署后端
-        nodeVersion: 20.19.6
         commands:
-          - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          - echo "$DEPLOY_SSH_KEY_B64" | base64 -d > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
-          - ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "cd $DEPLOY_DIR && git pull origin master && cd server && npm install --production --registry=https://registry.npmmirror.com && npm run build && pm2 restart $PM2_APP_NAME || pm2 start dist/main.js --name $PM2_APP_NAME && pm2 save"
-          - ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "sleep 5 && curl -sf http://127.0.0.1:3003/api/health || echo WARNING: health check failed"
+          - bash -c 'set -e; mkdir -p ~/.ssh && chmod 700 ~/.ssh; echo "$DEPLOY_SSH_KEY_B64" | base64 -d > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy; ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "cd $DEPLOY_DIR && git pull origin master && cd server && npm install --production --registry=https://registry.npmmirror.com && npm run build && pm2 restart $PM2_APP_NAME || pm2 start dist/main.js --name $PM2_APP_NAME && pm2 save"'
 
       - step: build@nodejs
         name: smoke-test
         displayName: 生产冒烟测试
-        nodeVersion: 20.19.6
         commands:
-          - curl -sf "${PROD_BASE_URL}/api/cultural-doc/public/list?pageSize=3" && echo OK_cultural_doc || echo FAIL
-          - curl -sf "${PROD_BASE_URL}/api/cultural-dict/stats" && echo OK_cultural_dict || echo FAIL
+          - bash -c 'curl -sf "${PROD_BASE_URL}/api/cultural-doc/public/list?pageSize=3" && echo OK_cultural_doc || echo FAIL_cultural_doc; curl -sf "${PROD_BASE_URL}/api/cultural-dict/stats" && echo OK_cultural_dict || echo FAIL_cultural_dict'
